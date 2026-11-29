@@ -1,0 +1,353 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Invitation Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: form column on the left, sticky phone preview on the right; on a phone the two become tabs. */
+:root {
+  --bg: #FAF5EC; --panel: #FFFFFF; --soft: #F1E8DA; --line: #E3D6C2;
+  --ink: #2B1A1E; --muted: #7B6A66; --accent: #7A1F36; --accent-ink: #FFF6E6; --gold: #A9803A;
+  --ok: #2F6B45; --warn: #9A5B12;
+  --f-display: "Cormorant Garamond", Georgia, serif;
+  --f-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1B1215; --panel: #251A1E; --soft: #2F2227; --line: #473339; --ink: #F5E9DC; --muted: #B3A099; --accent: #E0A3B3; --accent-ink: #2A0E17; --gold: #D6B268; --ok: #7CC596; --warn: #E3B063; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #1B1215; --panel: #251A1E; --soft: #2F2227; --line: #473339; --ink: #F5E9DC; --muted: #B3A099; --accent: #E0A3B3; --accent-ink: #2A0E17; --gold: #D6B268; --ok: #7CC596; --warn: #E3B063; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 48px; }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 600; text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1060px; margin: 0 auto; }
+
+header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-size: 30px; line-height: 1.1; }
+header.top p { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 46ch; }
+.tag { display: inline-block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.tag.live { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.tag.soon { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+
+.tabs { display: none; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; margin-top: 20px; align-items: start; }
+.form { min-width: 0; display: grid; gap: 28px; }
+.pane-preview { position: sticky; top: 16px; min-width: 0; }
+
+section.blk { min-width: 0; }
+section.blk > h2 { font-size: 22px; margin-bottom: 4px; }
+section.blk > .hint { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip[disabled] { cursor: not-allowed; opacity: .75; }
+.chip .tag { padding: 1px 7px; }
+
+.designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.design { text-align: left; padding: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; overflow: hidden; cursor: pointer; display: grid; }
+.design[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.design .thumb { height: 92px; display: block; }
+.design .meta { padding: 10px 12px 12px; display: grid; gap: 4px; }
+.design b { font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.design span.d { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.design a { color: var(--accent); font-size: 12px; font-weight: 600; }
+.t1 { background: linear-gradient(160deg, #EBDDF0, #F8E2E2 55%, #14A0B0); }
+.t2 { background: linear-gradient(160deg, #3F0A14, #7A1F36 60%, #C79B4A); }
+.t3 { background: linear-gradient(160deg, #F6E5D2, #E9B8A0 60%, #8E3B2B); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+label.f { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+label.f input, label.f textarea, label.f select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 14px; }
+label.f textarea { min-height: 84px; resize: vertical; }
+.sub { margin: 16px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+
+.ev { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; display: grid; gap: 12px; }
+.ev:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.ev h3 { font-size: 18px; }
+
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.slot { border: 1px dashed var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; background: var(--panel); min-width: 0; }
+.slot .pv { aspect-ratio: 4 / 3; border-radius: 8px; background: var(--soft) center / cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; font-size: 13px; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn input[type=file] { display: none; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+
+.after { display: grid; gap: 10px; }
+.after > div { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); align-items: start; }
+.after b { display: block; }
+.after p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+video#sample { width: min(100%, 240px); border-radius: 10px; margin-top: 8px; background: #000; }
+
+/* phone preview */
+.phone { margin: 0 auto; width: var(--pw, 360px); }
+.screen { width: 100%; height: var(--ph, 780px); border-radius: 30px; overflow: hidden; border: 6px solid #1C1517; background: #000; box-shadow: 0 14px 40px rgba(40, 10, 20, .28); position: relative; }
+.screen iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+.jump { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.jump button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 12px; font-weight: 500; }
+.previewnote { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+
+@media (max-width: 959px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding: 8px 0; background: var(--bg); }
+  .tabs button { padding: 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .pane-preview { position: static; display: none; }
+  body.show-preview .pane-preview { display: block; }
+  body.show-preview .form { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Invitation Studio</h1>
+      <p>Demo of the invitation website. Pick a design, fill in the details and watch the invitation update on the phone.</p>
+    </div>
+    <span class="tag soon">Demo · no account, nothing is saved online</span>
+  </header>
+
+  <div class="tabs" role="group" aria-label="View">
+    <button type="button" id="tabEdit" aria-pressed="true">Edit details</button>
+    <button type="button" id="tabView" aria-pressed="false">Preview</button>
+  </div>
+
+  <div class="app">
+    <div class="form" id="form">
+
+      <section class="blk">
+        <h2>Occasion</h2>
+        <p class="hint">Weddings are ready. The other occasions get their own artwork and wording next.</p>
+        <div class="chips">
+          <button class="chip" type="button" aria-pressed="true">Wedding</button>
+          <button class="chip" type="button" disabled>Engagement <span class="tag soon">soon</span></button>
+          <button class="chip" type="button" disabled>Birthday <span class="tag soon">soon</span></button>
+          <button class="chip" type="button" disabled>Anniversary <span class="tag soon">soon</span></button>
+          <button class="chip" type="button" disabled>New Year <span class="tag soon">soon</span></button>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Design</h2>
+        <p class="hint">The storybook film is wired to this form. The other two open as full demos for now.</p>
+        <div class="designs">
+          <button class="design" type="button" aria-pressed="true"><span class="thumb t1"></span><span class="meta"><b>Storybook film</b><span class="d">Five illustrated scenes, music, photo wall. Like your sample video.</span><span class="tag live">live here</span></span></button>
+          <div class="design" style="cursor:default"><span class="thumb t2"></span><span class="meta"><b>Classic scroll</b><span class="d">Curtain opening, countdown, event cards, RSVP.</span><a href="https://claude.ai/artifact/MYXikJkmzSuVsgsUPK5vaY" target="_blank" rel="noopener">Open demo ↗</a></span></div>
+          <div class="design" style="cursor:default"><span class="thumb t3"></span><span class="meta"><b>Opening gallery</b><span class="d">Eight code-drawn openings and ten colour palettes.</span><a href="https://claude.ai/artifact/GhMURWjPaDyLcgkF1Bs3HV" target="_blank" rel="noopener">Open demo ↗</a></span></div>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Language</h2>
+        <p class="hint">Guests can also switch language inside the invitation.</p>
+        <div class="chips" id="langChips">
+          <button class="chip" type="button" data-lang="en" aria-pressed="true">English</button>
+          <button class="chip" type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+          <button class="chip" type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Couple and families</h2>
+        <p class="hint">Marathi and Hindi names are optional. If left empty, the English name is shown.</p>
+        <p class="sub" style="margin-top:0">Groom</p>
+        <div class="grid2">
+          <label class="f">Name (English)<input id="g_en" data-k="groom.en" autocomplete="off"></label>
+          <label class="f">Name (मराठी)<input id="g_mr" data-k="groom.mr" lang="mr" autocomplete="off"></label>
+          <label class="f">Name (हिंदी)<input id="g_hi" data-k="groom.hi" lang="hi" autocomplete="off"></label>
+          <label class="f">Father<input id="g_f" data-k="groom.father" autocomplete="off"></label>
+          <label class="f">Mother<input id="g_m" data-k="groom.mother" autocomplete="off"></label>
+        </div>
+        <p class="sub">Bride</p>
+        <div class="grid2">
+          <label class="f">Name (English)<input id="b_en" data-k="bride.en" autocomplete="off"></label>
+          <label class="f">Name (मराठी)<input id="b_mr" data-k="bride.mr" lang="mr" autocomplete="off"></label>
+          <label class="f">Name (हिंदी)<input id="b_hi" data-k="bride.hi" lang="hi" autocomplete="off"></label>
+          <label class="f">Father<input id="b_f" data-k="bride.father" autocomplete="off"></label>
+          <label class="f">Mother<input id="b_m" data-k="bride.mother" autocomplete="off"></label>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Events</h2>
+        <p class="hint">Times are India time. Each event gets a Google Maps pin: paste a Maps link, or leave it empty and the venue name is searched.</p>
+        <div id="events"></div>
+      </section>
+
+      <section class="blk">
+        <h2>Message</h2>
+        <p class="hint">Replaces the default invitation line on the family scene. Leave empty to keep the default.</p>
+        <label class="f">Your message<textarea id="msg" data-k="message" placeholder="We invite you to be part of a celebration filled with love, laughter and beautiful memories…"></textarea></label>
+      </section>
+
+      <section class="blk">
+        <h2>Photos</h2>
+        <p class="hint">Up to four, shown as framed photos with a slow zoom. In this demo photos stay on your device.</p>
+        <div class="photos" id="photos"></div>
+      </section>
+
+      <section class="blk">
+        <h2>Song</h2>
+        <p class="hint">The built-in raga plays unless you add your own song.</p>
+        <div class="row">
+          <label class="btn pri" for="song">Choose a song (mp3, m4a)<input type="file" id="song" accept="audio/*"></label>
+          <button class="btn" type="button" id="songReset">Use built-in raga</button>
+          <span id="songName" class="note" style="margin:0">Using the built-in raga</span>
+        </div>
+        <p class="note">In the preview, tap the music button on the phone to hear it. Use a song you have the right to share.</p>
+      </section>
+
+      <section class="blk">
+        <h2>RSVP and contact</h2>
+        <div class="grid2">
+          <label class="f">WhatsApp number for RSVPs (with country code)<input id="rsvp" data-k="rsvp" inputmode="tel" placeholder="919876543210" autocomplete="off"></label>
+          <label class="f">Contact person<input id="c_name" data-k="contact.name" autocomplete="off"></label>
+          <label class="f">Contact phone<input id="c_phone" data-k="contact.phone" inputmode="tel" autocomplete="off"></label>
+        </div>
+      </section>
+
+      <section class="blk">
+        <h2>Share</h2>
+        <p class="hint">What happens when you press Finish on the real website.</p>
+        <div class="after">
+          <div><span class="tag soon">next</span><span><b>A link for each invitation</b><p>For example /i/sopan-vaishnavi. WhatsApp shows the couple's names and a picture when it is pasted. Needs the website backend.</p></span></div>
+          <div><span class="tag soon">next</span><span><b>The video only, no link</b><p>The server plays your invitation, records it with your song and gives you an MP4 to forward on WhatsApp like any video.</p><video id="sample" controls playsinline preload="none" hidden></video></span></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="pane-preview" aria-label="Phone preview">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen"><iframe id="frame" src="story.html" title="Invitation preview" allow="autoplay"></iframe></div>
+      </div>
+      <div class="jump" id="jump" aria-label="Jump to scene"></div>
+      <p class="previewnote">Tap the phone to move through the scenes. Hold to pause.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ---------------- default details (the sample couple) ---------------- */
+const DEF_TITLES = {
+  haldi: { en: "Engagement & Haldi", mr: "साखरपुडा व हळद", hi: "सगाई व हल्दी" },
+  wedding: { en: "Wedding Ceremony", mr: "विवाह सोहळा", hi: "विवाह समारोह" },
+  reception: { en: "Reception & Dinner", mr: "स्वागत समारंभ व भोजन", hi: "स्वागत समारोह व भोज" },
+};
+const DEF_CITY = { en: ["Nagpur", "Nagpur", "Gwalior"], mr: ["नागपूर", "नागपूर", "ग्वाल्हेर"], hi: ["नागपुर", "नागपुर", "ग्वालियर"] };
+const DEF_CAPS = [
+  { en: "How it began", mr: "सुरुवात", hi: "शुरुआत" },
+  { en: "Our favourite days", mr: "आमचे आवडते दिवस", hi: "हमारे प्यारे दिन" },
+  { en: "Forever starts here", mr: "आता सोबत कायमचे", hi: "अब हमेशा साथ" },
+];
+const FRESH = () => ({
+  lang: "en",
+  groom: { en: "Sopan", mr: "सोपान", hi: "सोपान", father: "", mother: "" },
+  bride: { en: "Vaishnavi", mr: "वैष्णवी", hi: "वैष्णवी", father: "", mother: "" },
+  events: [
+    { key: "haldi", title: "", city: "Nagpur", dt: "2027-03-01T10:00", venue: "", address: "", mapsUrl: "" },
+    { key: "wedding", title: "", city: "Nagpur", dt: "2027-03-02T11:30", venue: "", address: "", mapsUrl: "" },
+    { key: "reception", title: "", city: "Gwalior", dt: "2027-03-04T19:30", venue: "", address: "", mapsUrl: "" },
+  ],
+  message: "", rsvp: "", contact: { name: "", phone: "" },
+  photos: [{ caption: "" }, { caption: "" }, { caption: "" }, { caption: "" }],
+});
+let S = FRESH();
+try { const saved = JSON.parse(localStorage.getItem("studio-state") || "null"); if (saved && saved.groom && saved.events) S = Object.assign(FRESH(), saved); } catch (e) {}
+const media = { photos: [null, null, null, null], song: "", songName: "" };   // blob URLs live only for this visit
+const save = () => { try { localStorage.setItem("studio-state", JSON.stringify(S)); } catch (e) {} };
+
+/* ---------------- form <-> state ---------------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const getp = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+const setp = (o, p, v) => { const ks = p.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+$$("[data-k]").forEach(el => { el.value = getp(S, el.dataset.k) ?? ""; el.addEventListener("input", () => { setp(S, el.dataset.k, el.value); changed(/^(rsvp|contact)/.test(el.dataset.k) ? 4 : 1); }); });
+
+function renderEvents() {
+  $("#events").innerHTML = S.events.map((e, i) => `<div class="ev">
+    <h3>${["Engagement and Haldi", "Wedding ceremony", "Reception"][i]}</h3>
+    <div class="grid2">
+      <label class="f">Event name<input data-e="${i}.title" value="${esc(e.title)}" placeholder="${esc(DEF_TITLES[e.key].en)}"></label>
+      <label class="f">City<input data-e="${i}.city" value="${esc(e.city)}"></label>
+      <label class="f">Date and time<input type="datetime-local" data-e="${i}.dt" value="${esc(e.dt)}"></label>
+      <label class="f">Venue name<input data-e="${i}.venue" value="${esc(e.venue)}" placeholder="e.g. Hotel Centre Point"></label>
+      <label class="f">Address<input data-e="${i}.address" value="${esc(e.address)}" placeholder="Street, area, pin code"></label>
+      <label class="f">Google Maps link (optional)<input data-e="${i}.mapsUrl" value="${esc(e.mapsUrl)}" placeholder="https://maps.app.goo.gl/…"></label>
+    </div></div>`).join("");
+  $$("[data-e]", $("#events")).forEach(el => el.addEventListener("input", () => { const [i, k] = el.dataset.e.split("."); S.events[+i][k] = el.value; changed(4); }));
+}
+function renderPhotos() {
+  $("#photos").innerHTML = S.photos.map((p, i) => `<div class="slot">
+    <div class="pv" id="pv${i}" ${media.photos[i] ? `style="background-image:url('${media.photos[i]}')"` : ""}>${media.photos[i] ? "" : "No photo yet"}</div>
+    <div class="row"><label class="btn" for="ph${i}">${media.photos[i] ? "Change" : "Add photo"}<input type="file" id="ph${i}" accept="image/*" data-p="${i}"></label>${media.photos[i] ? `<button class="btn" type="button" data-rm="${i}">Remove</button>` : ""}</div>
+    <label class="f">Caption<input data-c="${i}" value="${esc(p.caption)}" placeholder="${i < 3 ? esc(DEF_CAPS[i].en) : "Optional"}"></label></div>`).join("");
+  $$("input[data-p]").forEach(el => el.addEventListener("change", () => { const f = el.files[0]; if (!f) return; const i = +el.dataset.p; if (media.photos[i]) URL.revokeObjectURL(media.photos[i]); media.photos[i] = URL.createObjectURL(f); renderPhotos(); changed(2); }));
+  $$("[data-rm]").forEach(el => el.addEventListener("click", () => { const i = +el.dataset.rm; URL.revokeObjectURL(media.photos[i]); media.photos[i] = null; renderPhotos(); changed(2); }));
+  $$("input[data-c]").forEach(el => el.addEventListener("input", () => { S.photos[+el.dataset.c].caption = el.value; changed(2); }));
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* ---------------- state -> invitation config ---------------- */
+function names(o) { return { en: o.en || "", mr: o.mr || o.en || "", hi: o.hi || o.mr || o.en || "" }; }
+function buildConfig() {
+  const evs = S.events.map((e, i) => {
+    const start = (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.dt) ? e.dt : "2027-03-02T11:30") + ":00+05:30";
+    const end = new Date(new Date(start).getTime() + 3 * 36e5).toISOString();
+    const isDefault = !e.city || e.city === DEF_CITY.en[i];   // keep the Marathi/Hindi spelling of the sample cities
+    const cityObj = isDefault ? { en: DEF_CITY.en[i], mr: DEF_CITY.mr[i], hi: DEF_CITY.hi[i] } : { en: e.city, mr: e.city, hi: e.city };
+    return { key: e.key, title: e.title ? { en: e.title, mr: e.title, hi: e.title } : DEF_TITLES[e.key], city: cityObj, start, end,
+      venue: e.venue || "[Venue Name]", address: e.address || `${e.city || ""}`, mapsUrl: e.mapsUrl || "" };
+  });
+  const photos = S.photos.map((p, i) => ({ src: media.photos[i] || "", caption: p.caption ? { en: p.caption, mr: p.caption, hi: p.caption } : (i < 3 ? DEF_CAPS[i] : { en: "", mr: "", hi: "" }), i }))
+    .filter(p => p.i < 3 || p.src || S.photos[p.i].caption).map(({ src, caption }) => ({ src, caption }));
+  return {
+    groom: { ...names(S.groom), father: S.groom.father || "[Father's Name]", mother: S.groom.mother || "[Mother's Name]" },
+    bride: { ...names(S.bride), father: S.bride.father || "[Father's Name]", mother: S.bride.mother || "[Mother's Name]" },
+    events: evs, message: S.message || "", photos, music: media.song || "",
+    rsvpWhatsApp: S.rsvp || "", contacts: [{ name: S.contact.name || "[Name]", phone: S.contact.phone || "+91 00000 00000" }],
+  };
+}
+
+/* ---------------- preview wiring ---------------- */
+const frame = $("#frame"); let ready = false, timer = 0, sceneHint = null, firstSend = true;
+const SCENE_NAMES = ["Wedding", "Families", "Our story", "Reception", "Save the date"];
+function push() {
+  if (!ready) return;
+  const msg = { type: "studio-config", config: buildConfig(), lang: S.lang, autostart: firstSend };
+  if (sceneHint != null) msg.scene = sceneHint; sceneHint = null; firstSend = false;
+  frame.contentWindow.postMessage(msg, "*");
+}
+function changed(scene) { save(); if (typeof scene === "number") sceneHint = scene; clearTimeout(timer); timer = setTimeout(push, 250); }
+frame.addEventListener("load", () => { ready = true; firstSend = true; push(); });
+$("#jump").innerHTML = SCENE_NAMES.map((n, i) => `<button type="button" data-s="${i}">${n}</button>`).join("");
+$$("#jump button").forEach(b => b.addEventListener("click", () => { sceneHint = +b.dataset.s; firstSend = false; push(); }));
+
+$$("#langChips .chip").forEach(b => b.addEventListener("click", () => { S.lang = b.dataset.lang; $$("#langChips .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); changed(); }));
+$$("#langChips .chip").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === S.lang)));
+
+$("#song").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; if (media.song) URL.revokeObjectURL(media.song); media.song = URL.createObjectURL(f); media.songName = f.name; $("#songName").textContent = "Using: " + f.name; changed(); });
+$("#songReset").addEventListener("click", () => { if (media.song) URL.revokeObjectURL(media.song); media.song = ""; $("#songName").textContent = "Using the built-in raga"; changed(); });
+
+/* phone sizing: fit the 390x844 invitation into the space we have */
+function fit() {
+  const pane = $(".pane-preview"); if (!pane) return;
+  const avail = Math.min(pane.clientWidth || 360, 390), byH = (innerHeight - 150) / 844 * 390;
+  const w = Math.max(240, Math.min(avail, 390, byH)), s = (w - 12) / 390;
+  const ph = $("#phone"); ph.style.setProperty("--pw", w + "px"); ph.style.setProperty("--ph", (844 * s + 12) + "px"); ph.style.setProperty("--s", s);
+}
+addEventListener("resize", fit);
+
+/* mobile tabs */
+function tab(view) { document.body.classList.toggle("show-preview", view); $("#tabEdit").setAttribute("aria-pressed", String(!view)); $("#tabView").setAttribute("aria-pressed", String(view)); if (view) requestAnimationFrame(fit); }
+$("#tabEdit").addEventListener("click", () => tab(false)); $("#tabView").addEventListener("click", () => tab(true));
+
+/* sample video, shown only if one was published next to this page */
+fetch("sample.mp4", { method: "HEAD" }).then(r => { if (r.ok) { const v = $("#sample"); v.src = "sample.mp4"; v.hidden = false; } }).catch(() => {});
+
+renderEvents(); renderPhotos(); fit();
+</script>
+</body></html>

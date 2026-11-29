@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Storybook Wedding Invitation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Tiro+Devanagari+Marathi&display=swap">
+
+<!--
+  STORYBOOK INVITATION · template "story-scenes"
+  A video-style invitation: four illustrated scenes play one after another with
+  music, typed titles and falling petals, like a short film you can tap through.
+    Tap right = next scene · tap left = back · press and hold = pause
+  Everything you edit is in CONFIG (details) and I18N (wording) in the script below.
+  Each scene's artwork is a function (sceneMandap, sceneArch, sceneNight, sceneSwing).
+  Later any of them can be replaced with your own illustrated image; the text,
+  timing and effects stay the same.
+-->
+
+<!-- EDIT HERE: WhatsApp / social link preview. Once hosted, og:image must be a full https URL to a 1200x630 image. -->
+<meta property="og:title" content="Sopan weds Vaishnavi · Shubh Vivah">
+<meta property="og:description" content="2 March 2027 · Nagpur. Tap to open the invitation.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="">
+<meta name="theme-color" content="#3F0A14">
+<style>
+/* Layout: one 480px phone column on a black ground; scenes are stacked layers cross-faded by JS.
+   Each scene is a fixed look (the film itself), so there is no light/dark switching. */
+:root {
+  --ground: #0B0809;
+  --f-body: "Plus Jakarta Sans", "Tiro Devanagari Marathi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-name: "Cormorant Garamond", "Tiro Devanagari Marathi", Georgia, serif;
+  --f-script: "Great Vibes", "Tiro Devanagari Marathi", cursive;
+  --f-deva: "Tiro Devanagari Marathi", "Noto Serif Devanagari", serif;
+  --gold: #D8B25F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); font-family: var(--f-body); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.col { position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: #000; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+/* ---------- scenes ---------- */
+.sc { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1s ease, filter 1s ease, visibility 0s 1s; filter: blur(8px); }
+.sc.on { opacity: 1; visibility: visible; filter: none; transition: opacity 1s ease, filter 1s ease; z-index: 2; }
+.sc > svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sc .tx { position: absolute; left: 0; right: 0; text-align: center; padding: 0 max(30px, env(safe-area-inset-left, 0px)); }
+.l { opacity: 0; transform: translateY(14px); }
+.sc.on .l { animation: rise 1s ease var(--d, 0s) both; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.deva { font-family: var(--f-deva); }
+
+/* scene 1: mandap */
+.s1 .inv { top: calc(env(safe-area-inset-top, 0px) + 7.5%); margin: 0; font-size: 16px; color: #C0392B; font-family: var(--f-deva); }
+.s1 .title { top: calc(env(safe-area-inset-top, 0px) + 13%); margin: 0; font-family: var(--f-body); font-weight: 300; font-size: 34px; line-height: 1.1; letter-spacing: .02em; color: #3A2430; }
+.s1 .title .cur { display: inline-block; width: 2px; height: .9em; background: #3A2430; vertical-align: -.1em; margin-left: 2px; animation: blink .8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* scene 2: arch */
+.s2 .tx { top: calc(env(safe-area-inset-top, 0px) + 22%); color: #4A2A24; padding: 0 60px; }
+.s2 .tg { margin: 0; font-size: 13px; letter-spacing: .04em; }
+.s2 .nm { margin: 10px 0 0; font-family: var(--f-name); font-size: 34px; font-weight: 600; line-height: 1.1; color: #3A1E1A; }
+.s2 .pr { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #6B4A3E; }
+.s2 .amp { margin: 8px 0 0; font-family: var(--f-name); font-size: 22px; font-style: italic; color: #B8672B; }
+.s2 .msg { margin: 18px auto 0; max-width: 28ch; font-size: 12px; line-height: 1.6; color: #5A3C32; }
+/* scene 5-ish: photos */
+.s5 .tx { top: calc(env(safe-area-inset-top, 0px) + 11%); color: #5A2F2A; }
+.s5 .hd { margin: 0; font-family: var(--f-script); font-size: 40px; line-height: 1.1; color: #A8453A; }
+:lang(mr) .s5 .hd, :lang(hi) .s5 .hd { font-family: var(--f-deva); font-size: 30px; }
+.polas { position: relative; width: min(300px, 100%); height: min(60vh, 520px); margin: 10px auto 0; }
+.pola { position: absolute; width: 48%; margin: 0; padding: 7px 7px 6px; background: #FFFDF8; border-radius: 3px; box-shadow: 0 8px 22px rgba(80,40,30,.28); opacity: 0; transform: translateY(24px) rotate(var(--r)); }
+.sc.on .pola { animation: popin .9s cubic-bezier(.2,.8,.3,1) var(--d) both; }
+@keyframes popin { to { opacity: 1; transform: rotate(var(--r)); } }
+.pola:nth-child(1) { left: 0; top: 0; --r: -5deg; }
+.pola:nth-child(2) { right: 0; top: 28%; --r: 4deg; }
+.pola:nth-child(3) { left: 4%; top: 57%; --r: -3deg; }
+.pola:nth-child(4) { right: 0; top: 83%; --r: 5deg; }
+.polas.n4 .pola { width: 44%; }
+.polas.n4 .pola:nth-child(2) { top: 24%; } .polas.n4 .pola:nth-child(3) { top: 49%; } .polas.n4 .pola:nth-child(4) { top: 73%; }
+.pola .im { position: relative; aspect-ratio: 1 / 1.05; overflow: hidden; background: #EBD9CC; }
+.pola img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc.on .pola img { animation: kb 10s ease-out both; }
+@keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+.pola .em { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; background: linear-gradient(145deg, #F6D6D0, #EBB9A8); color: #A8453A; font-size: 10.5px; letter-spacing: .08em; }
+.pola .em svg { width: 30px; height: 30px; }
+.pola figcaption { margin-top: 6px; font-family: var(--f-name); font-style: italic; font-size: 14px; line-height: 1.2; color: #5A2F2A; text-align: center; }
+/* scene 3: night */
+.s3 .tx { top: calc(env(safe-area-inset-top, 0px) + 13%); color: #F1E3C0; }
+.s3 .tag { margin: 0; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; }
+:lang(mr) .s3 .tag, :lang(hi) .s3 .tag { letter-spacing: .04em; font-size: 13px; text-transform: none; }
+.s3 .rt { margin: 18px 0 0; font-family: var(--f-script); font-size: 38px; line-height: 1.15; color: var(--gold); }
+:lang(mr) .s3 .rt, :lang(hi) .s3 .rt { font-family: var(--f-deva); font-size: 28px; }
+.s3 .rt i { display: block; font-style: normal; font-size: 26px; }
+.s3 .dt { margin: 14px 0 0; font-family: var(--f-name); font-size: 22px; font-weight: 600; color: #FFF4D6; }
+.s3 .tm { margin: 2px 0 0; font-size: 12px; opacity: .9; }
+.s3 .vn { margin: 14px 0 0; font-size: 11.5px; line-height: 1.5; opacity: .95; }
+.s3 .vn b { display: block; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 2px; }
+/* scene 4: swing */
+.s4 .tx { top: calc(env(safe-area-inset-top, 0px) + 9%); color: #33402C; }
+.s4 .p { margin: 0 auto 10px; max-width: 32ch; font-size: 12px; line-height: 1.55; }
+.s4 .sd { margin: 14px 0 0; font-size: 12px; letter-spacing: .22em; font-weight: 600; text-transform: uppercase; color: #2A3A24; }
+:lang(mr) .s4 .sd, :lang(hi) .s4 .sd { letter-spacing: .04em; font-size: 15px; }
+.s4 .days { margin: 2px 0 0; font-family: var(--f-name); font-weight: 600; font-size: 24px; color: #26331F; }
+.evs { list-style: none; margin: 10px auto 0; padding: 0; max-width: 340px; display: grid; gap: 6px; text-align: left; }
+.evs li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.55); font-size: 11.5px; line-height: 1.35; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.evs li b { display: block; font-size: 12.5px; color: #26331F; }
+.evs li span { color: #55644B; }
+.evs a { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #3C5A33; color: #fff; text-decoration: none; }
+.evs svg { width: 16px; height: 16px; }
+.ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.s4 .ct { margin: 10px 0 0; font-size: 11.5px; color: #3F4F37; }
+.s4 .ct a { font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(63,79,55,.5); font-variant-numeric: tabular-nums; }
+.actions { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 12; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 max(16px, env(safe-area-inset-left, 0px)); opacity: 0; pointer-events: none; transition: opacity .8s ease 1.2s; }
+.sc.on .actions { opacity: 1; pointer-events: auto; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; border: 0; cursor: pointer; font-size: 12.5px; font-weight: 600; text-decoration: none; background: #2F4A2A; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.btn.g { background: rgba(255,255,255,.82); color: #2F4A2A; }
+.btn.wa { background: #1F7A4C; }
+.btn svg { width: 16px; height: 16px; }
+
+/* ---------- chrome: progress bars, language, mute ---------- */
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 40; padding: calc(env(safe-area-inset-top, 0px) + 10px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.started .top { opacity: 1; }
+.bars { display: flex; gap: 4px; }
+.bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(120,120,120,.4); overflow: hidden; }
+.bars i b { display: block; height: 100%; width: 0; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
+.bars i.done b { width: 100%; }
+.tools { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; pointer-events: none; }
+.lang { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(30,22,24,.62); border: 1px solid rgba(255,255,255,.28); pointer-events: auto; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.lang button { border: 0; background: transparent; color: #F6EAD0; font-size: 12px; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: #F2DFAE; color: #2A1A0E; font-weight: 600; }
+.mute { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(30,22,24,.62); color: #F6EAD0; display: grid; place-items: center; cursor: pointer; pointer-events: auto; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.mute svg { width: 19px; height: 19px; }
+.paused-badge { position: absolute; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 999px; background: rgba(20,14,16,.7); color: #fff; font-size: 12px; letter-spacing: .1em; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.col.hold .paused-badge { opacity: 1; }
+
+/* ---------- cover ---------- */
+#cover { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; text-align: center; padding: 30px; cursor: pointer;
+  background: radial-gradient(circle at 50% 38%, #4A1A2A, #1A0A10 75%); color: #F3E2B8; transition: opacity .9s ease, visibility 0s .9s; }
+#cover.gone { opacity: 0; visibility: hidden; }
+#cover .inner { max-width: 300px; }
+#cover .eb { margin: 0; font-size: 11.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+:lang(mr) #cover .eb, :lang(hi) #cover .eb { letter-spacing: .04em; font-size: 14px; text-transform: none; }
+#cover h1 { margin: 16px 0 0; font-family: var(--f-name); font-style: italic; font-weight: 600; font-size: 48px; line-height: 1.05; color: #FBEBC4; }
+#cover h1 i { display: block; font-size: 28px; color: var(--gold); }
+#cover .dt { margin: 14px 0 0; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+#cover .play { width: 84px; height: 84px; margin: 28px auto 0; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; position: relative; animation: pulse 2.4s ease-in-out infinite; }
+#cover .play svg { width: 34px; height: 34px; margin-left: 4px; fill: var(--gold); }
+#cover .play::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1px solid rgba(216,178,95,.5); animation: ripple 2.4s ease-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.05); } }
+@keyframes ripple { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
+#cover .tp { margin: 16px 0 0; font-size: 12.5px; opacity: .85; }
+#cover .lang { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); }
+
+/* ---------- artwork animation ---------- */
+.sway { animation: sway var(--sd, 4s) ease-in-out var(--sl, 0s) infinite alternate; transform-box: view-box; }
+@keyframes sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.swing { animation: swingA 4.2s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 180px -4px; }
+@keyframes swingA { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.swan1 { animation: glide 9s ease-in-out infinite alternate; }
+.swan2 { animation: glide 11s ease-in-out -3s infinite alternate-reverse; }
+@keyframes glide { from { transform: translateX(-22px); } to { transform: translateX(30px); } }
+.twinkle { animation: tw 2.6s ease-in-out var(--tl, 0s) infinite alternate; }
+@keyframes tw { from { opacity: .15; } to { opacity: 1; } }
+.lightrain line { animation: lr 2.4s ease-in-out var(--tl, 0s) infinite alternate; }
+@keyframes lr { from { opacity: .25; } to { opacity: .95; } }
+.breathe { animation: br 3.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes br { to { transform: translateY(-2px) scale(1.01); } }
+.pop { opacity: 0; transform: translateY(10px); }
+.sc.on .pop { animation: rise 1.2s ease var(--d, 0s) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sway, .swing, .swan1, .swan2, .twinkle, .lightrain line, .breathe, #cover .play, #cover .play::after { animation: none !important; }
+  .sc, .sc.on { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="col" id="col">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="scenes"></div>
+  <div class="top">
+    <div class="bars" id="bars"></div>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+      </div>
+      <button class="mute" id="mute" type="button" aria-label="Mute music"><svg viewBox="0 0 24 24" class="ico" id="muteIco"></svg></button>
+    </div>
+  </div>
+  <div class="paused-badge" id="badge">PAUSED</div>
+  <div id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+    <div class="lang" role="group" aria-label="Language" id="coverLang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+      <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+    </div>
+    <div class="inner">
+      <p class="eb deva" data-i18n="invocation"></p>
+      <h1 id="cvNames"></h1>
+      <p class="dt" id="cvDate"></p>
+      <div class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></div>
+      <p class="tp" data-i18n="tapOpen"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT HERE: INVITATION DETAILS
+   ===================================================================== */
+const CONFIG = {
+  groom: { en: "Sopan", mr: "सोपान", hi: "सोपान", father: "[Father's Name]", mother: "[Mother's Name]" },
+  bride: { en: "Vaishnavi", mr: "वैष्णवी", hi: "वैष्णवी", father: "[Father's Name]", mother: "[Mother's Name]" },
+  // EDIT HERE: music. Put an .mp3 next to this file, e.g. "music/song.mp3". Empty = built-in soft raga (made in the browser).
+  music: "",
+  // EDIT HERE: your own invitation wording (one text for every language). Empty = the built-in wording below.
+  message: "",
+  // EDIT HERE: WhatsApp number for RSVPs (country code + number, digits only). Empty = guest picks a contact.
+  rsvpWhatsApp: "",
+  contacts: [{ name: "[Name]", phone: "+91 00000 00000" }],
+  events: [
+    { key: "haldi",     title: { en: "Engagement & Haldi", mr: "साखरपुडा व हळद", hi: "सगाई व हल्दी" },        city: { en: "Nagpur", mr: "नागपूर", hi: "नागपुर" },   start: "2027-03-01T10:00:00+05:30", end: "2027-03-01T15:00:00+05:30", venue: "[Venue Name]", address: "[Street address], Nagpur, Maharashtra", mapsUrl: "" },
+    { key: "wedding",   title: { en: "Wedding Ceremony", mr: "विवाह सोहळा", hi: "विवाह समारोह" },                    city: { en: "Nagpur", mr: "नागपूर", hi: "नागपुर" },   start: "2027-03-02T11:30:00+05:30", end: "2027-03-02T15:00:00+05:30", venue: "[Venue Name]", address: "[Street address], Nagpur, Maharashtra", mapsUrl: "" },
+    { key: "reception", title: { en: "Reception & Dinner", mr: "स्वागत समारंभ व भोजन", hi: "स्वागत समारोह व भोज" }, city: { en: "Gwalior", mr: "ग्वाल्हेर", hi: "ग्वालियर" }, start: "2027-03-04T19:30:00+05:30", end: "2027-03-04T23:00:00+05:30", venue: "[Venue Name]", address: "[Street address], Gwalior, Madhya Pradesh", mapsUrl: "" },
+  ],
+  // EDIT HERE: your pictures for the "Our story" scene (up to 4). src = path or full URL of a JPG/PNG.
+  // Leave photos empty AND set demoPhotos to false to skip this scene completely.
+  demoPhotos: true,
+  photos: [
+    { src: "", caption: { en: "How it began", mr: "सुरुवात", hi: "शुरुआत" } },
+    { src: "", caption: { en: "Our favourite days", mr: "आमचे आवडते दिवस", hi: "हमारे प्यारे दिन" } },
+    { src: "", caption: { en: "Forever starts here", mr: "आता सोबत कायमचे", hi: "अब हमेशा साथ" } },
+  ],
+  // length of each scene in seconds
+  seconds: { mandap: 7, arch: 10, photos: 10, night: 10, swing: 12 },
+};
+
+/* =====================================================================
+   EDIT HERE: WORDING (English / Marathi / Hindi)
+   ===================================================================== */
+const I18N = {
+  en: { invocation: "॥ श्री गणेशाय नमः ॥", tapOpen: "Tap to open the invitation", title: "Wedding Invitation",
+    together: "Together with their families", son: "Son of Mr. {f} & Mrs. {m}", daughter: "Daughter of Mr. {f} & Mrs. {m}",
+    invite: "We invite you to be part of a celebration filled with love, laughter and beautiful memories. Join us as two hearts come together to begin their forever.",
+    story: "Our story", yourPhoto: "Your photo", recTag: "A night to remember forever", venue: "Venue", onwards: "onwards",
+    p1: "As two hearts unite to begin a beautiful chapter of forever, we would be delighted to have you by our side.",
+    p2: "Come be a part of our happiness, share in our celebrations, and bless us as we step into this new journey together.",
+    save: "Save the date", contact: "Contact", calAdd: "Add to calendar", rsvp: "RSVP on WhatsApp", replay: "Replay", paused: "PAUSED", mapsFor: "Directions to {v}",
+    muteOn: "Mute music", muteOff: "Play music", wa: "Namaste! RSVP for {g} & {b}'s wedding. I will attend. Guests: ",
+  },
+  mr: { invocation: "॥ श्री गणेशाय नमः ॥", tapOpen: "निमंत्रण उघडण्यासाठी स्पर्श करा", title: "शुभ विवाह निमंत्रण",
+    together: "उभय कुटुंबियांच्या वतीने", son: "{f} व {m} यांचे सुपुत्र", daughter: "{f} व {m} यांची सुकन्या",
+    invite: "प्रेम, हास्य आणि सुंदर आठवणींनी भरलेल्या या आनंदसोहळ्यात आपण सहभागी व्हावे, ही नम्र विनंती. दोन मने एकत्र येऊन नवे आयुष्य सुरू करत आहेत.",
+    story: "आमची गोष्ट", yourPhoto: "तुमचा फोटो", recTag: "एक अविस्मरणीय रात्र", venue: "स्थळ", onwards: "पासून",
+    p1: "दोन मने एकत्र येऊन आयुष्याचा सुंदर अध्याय सुरू करत आहेत; या क्षणी आपण आमच्या सोबत असावे, हीच इच्छा.",
+    p2: "आमच्या आनंदात सहभागी व्हा, सोहळ्याचा आनंद घ्या आणि नव्या प्रवासासाठी आम्हाला आशीर्वाद द्या.",
+    save: "तारीख लक्षात ठेवा", contact: "संपर्क", calAdd: "कॅलेंडरमध्ये जोडा", rsvp: "व्हॉट्सॲपवर कळवा", replay: "पुन्हा पहा", paused: "थांबवले", mapsFor: "{v} कडे मार्गदर्शन",
+    muteOn: "संगीत थांबवा", muteOff: "संगीत सुरू करा", wa: "नमस्कार! {g} व {b} यांच्या विवाहासाठी मी उपस्थित राहीन. पाहुणे: ",
+  },
+  hi: { invocation: "॥ श्री गणेशाय नमः ॥", tapOpen: "निमंत्रण खोलने के लिए स्पर्श करें", title: "शुभ विवाह निमंत्रण",
+    together: "दोनों परिवारों की ओर से", son: "{f} एवं {m} के सुपुत्र", daughter: "{f} एवं {m} की सुपुत्री",
+    invite: "प्रेम, हंसी और सुंदर यादों से भरे इस उत्सव में आप सपरिवार सादर आमंत्रित हैं। दो दिल एक होकर अपना नया जीवन शुरू कर रहे हैं।",
+    story: "हमारी कहानी", yourPhoto: "आपकी फोटो", recTag: "एक यादगार रात", venue: "स्थल", onwards: "से",
+    p1: "दो दिल मिलकर जीवन का सुंदर अध्याय शुरू कर रहे हैं; इस पल में आपका साथ हमारे लिए बहुत खास होगा।",
+    p2: "हमारी खुशियों में शामिल हों, उत्सव का आनंद लें और हमारे नए सफ़र के लिए आशीर्वाद दें।",
+    save: "तारीख याद रखें", contact: "संपर्क", calAdd: "कैलेंडर में जोड़ें", rsvp: "व्हाट्सऐप पर बताएं", replay: "फिर से देखें", paused: "रुका हुआ", mapsFor: "{v} का रास्ता",
+    muteOn: "संगीत रोकें", muteOff: "संगीत चलाएं", wa: "नमस्ते! {g} व {b} के विवाह के लिए मैं उपस्थित रहूंगा/रहूंगी। मेहमान: ",
+  },
+};
+
+/* ===================== helpers ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const LOCALES = { en: "en-IN", mr: "mr-IN", hi: "hi-IN" };
+const TOP_LEVEL = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
+let LANG = "en";
+try { const sv = localStorage.getItem("story-lang"); if (I18N[sv]) LANG = sv; } catch (e) {}
+const tx = v => (v == null ? "" : typeof v === "string" ? v : (v[LANG] ?? v.en ?? ""));
+const t = (k, vars = {}) => (I18N[LANG][k] ?? I18N.en[k] ?? "").replace(/\{(\w+)\}/g, (_, x) => vars[x] ?? "");
+const fmt = (iso, o) => new Intl.DateTimeFormat(LOCALES[LANG], { timeZone: "Asia/Kolkata", ...o }).format(new Date(iso));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rng = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647);
+const dayNum = iso => +new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", day: "numeric" }).format(new Date(iso));   // plain 1-31 number, whatever the language
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10 > 3 ? 0 : n % 10]);
+const mapsLink = ev => ev.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${ev.venue}, ${ev.address}`);
+const ICON = {
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/>',
+  heart: '<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+  redo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  on: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  off: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* =====================================================================
+   ARTWORK  ·  flat illustration, drawn in code (viewBox 360 x 640)
+   Faceless figures keep it elegant; swap any scene for your own picture later.
+   ===================================================================== */
+const SKIN = "#E7B392";
+function groomFig(o) {
+  const long = o.long ? 40 : 0;
+  return `<g>
+    <ellipse cx="0" cy="-2" rx="22" ry="4" fill="#000" opacity=".25"/>
+    <rect x="-13" y="-80" width="11" height="80" fill="${o.pants}"/><rect x="2" y="-80" width="11" height="80" fill="${o.pants}"/>
+    <ellipse cx="-8" cy="-1" rx="9" ry="4" fill="#1B1210"/><ellipse cx="8" cy="-1" rx="9" ry="4" fill="#1B1210"/>
+    <path d="M-25 -127Q-28 -100 -23 ${-74 + long}H23Q28 -100 25 -127Q0 -137 -25 -127Z" fill="${o.top}"/>
+    ${o.collar || ""}
+    <path d="M-25 -125Q-36 -100 -33 -74L-26 -74Q-28 -100 -19 -121Z" fill="${o.top}"/><path d="M25 -125Q36 -100 33 -74L26 -74Q28 -100 19 -121Z" fill="${o.top}"/>
+    <ellipse cx="-30" cy="-72" rx="4.5" ry="5" fill="${SKIN}"/><ellipse cx="30" cy="-72" rx="4.5" ry="5" fill="${SKIN}"/>
+    <rect x="-5" y="-139" width="10" height="13" fill="${SKIN}"/>
+    <ellipse cx="0" cy="-151" rx="11" ry="13" fill="${SKIN}"/>
+    <path d="M-11.5 -153Q-12 -168 0 -167Q12 -168 11.5 -153Q6 -161 -11.5 -153Z" fill="${o.hair || "#1E1411"}"/>
+  </g>`;
+}
+function brideFig(o) {
+  return `<g>
+    <ellipse cx="0" cy="-2" rx="48" ry="5" fill="#000" opacity=".22"/>
+    <path d="M-12 -152Q-18 -120 -11 -94L11 -94Q18 -120 12 -152Z" fill="#1C1210"/>
+    <path d="M-16 -114Q-42 -50 -50 0H50Q42 -50 16 -114Z" fill="${o.skirt}"/>
+    ${o.deco || ""}
+    <path d="M-16 -133Q-19 -118 -17 -108H17Q19 -118 16 -133Q0 -139 -16 -133Z" fill="${o.bodice}"/>
+    <path d="M-16 -131Q-28 -108 -23 -84L-17 -84Q-21 -108 -12 -125Z" fill="${o.sleeve || SKIN}"/><path d="M16 -131Q28 -108 23 -84L17 -84Q21 -108 12 -125Z" fill="${o.sleeve || SKIN}"/>
+    <rect x="-4.5" y="-141" width="9" height="11" fill="${SKIN}"/>
+    <ellipse cx="0" cy="-152" rx="10" ry="12.5" fill="${SKIN}"/>
+    <path d="M-11 -154Q-12 -167 0 -166Q12 -167 11 -154Q4 -161 -11 -154Z" fill="#1C1210"/>
+    ${o.dupatta ? `<path d="M-13 -152Q-14 -172 0 -172Q14 -172 13 -152Q17 -118 11 -88Q4 -110 0 -150Q-4 -110 -11 -88Q-17 -118 -13 -152Z" fill="${o.dupatta}" opacity=".82"/>` : ""}
+  </g>`;
+}
+function flower(x, y, r, c, c2 = "#FFE9A8") {
+  let s = ""; for (let i = 0; i < 6; i++) { const a = i * 1.047; s += `<circle cx="${(x + Math.cos(a) * r * .62).toFixed(1)}" cy="${(y + Math.sin(a) * r * .62).toFixed(1)}" r="${(r * .5).toFixed(1)}" fill="${c}"/>`; }
+  return s + `<circle cx="${x}" cy="${y}" r="${(r * .36).toFixed(1)}" fill="${c2}"/>`;
+}
+function marigoldString(x, y0, len, sd, sl) {
+  let s = `<g class="sway" style="transform-origin:${x}px ${y0}px;--sd:${sd}s;--sl:${sl}s"><line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + len}" stroke="#8A5A1E" stroke-width="1"/>`;
+  for (let y = y0 + 6; y < y0 + len; y += 11) s += `<circle cx="${x}" cy="${y}" r="6.2" fill="${(y / 11 | 0) % 3 ? "#F59A1A" : "#FFC02E"}"/><circle cx="${x}" cy="${y}" r="2.4" fill="#C65A05" opacity=".55"/>`;
+  return s + `</g>`;
+}
+
+/* ---- scene 1: floral mandap by a lake, couple exchanging garlands ---- */
+function sceneMandap() {
+  const R = rng(11); let canopy = "", arch = "", strands = "";
+  for (let i = 0; i < 24; i++) for (let row = 0; row < 3; row++) {
+    const c = ["#E9A0AE", "#F3C3CB", "#D98595", "#FBE4E6", "#C9707F"][(i * 3 + row * 2 + (R() * 3 | 0)) % 5];
+    canopy += `<circle cx="${(62 + i * 10.4 + (row % 2) * 5).toFixed(1)}" cy="${(238 + row * 11).toFixed(1)}" r="${(8.5 + R() * 3).toFixed(1)}" fill="${c}"/>`;
+  }
+  for (let i = 0; i < 23; i++) { const x = 66 + i * 10.6, len = 14 + R() * 20; strands += `<line x1="${x.toFixed(1)}" y1="268" x2="${x.toFixed(1)}" y2="${(268 + len).toFixed(1)}" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle cx="${x.toFixed(1)}" cy="${(268 + len).toFixed(1)}" r="2.6" fill="#fff"/>`; }
+  for (let i = 0; i <= 16; i++) { const a = Math.PI + (Math.PI * i) / 16, x = 180 + 150 * Math.cos(a), y = 146 + 112 * Math.sin(a); arch += (i % 3 === 1 ? flower(x, y, 11, "#D65A6C", "#F7C9CF") : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#7FB38A"/>${flower(x + 4, y - 3, 7, "#F4C2CA")}`); }
+  const water = Array.from({ length: 7 }, (_, i) => `<path d="M${20 + i * 48} ${586 + (i % 3) * 14}h26" stroke="#fff" stroke-width="1.5" opacity=".45" stroke-linecap="round"/>`).join("");
+  const swan = (cls, x, y, s) => `<g class="${cls}"><g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="22" ry="10" fill="#fff"/><path d="M14 -4Q26 -10 24 -26Q23 -34 30 -34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M30 -34l9 3-9 3z" fill="#F08A2B"/><circle cx="27" cy="-34" r="1.4" fill="#222"/><path d="M-18 -2Q-30 -10 -34 -18Q-26 0 -14 8Z" fill="#E9EEF2"/></g></g>`;
+  return `<svg class="art" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="m1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBDDF0"/><stop offset=".6" stop-color="#F8EAEA"/><stop offset="1" stop-color="#FBF0E8"/></linearGradient>
+      <linearGradient id="m1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#44C5C9"/><stop offset="1" stop-color="#14A0B0"/></linearGradient>
+      <linearGradient id="m1s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8CC9C"/><stop offset="1" stop-color="#D8B67C"/></linearGradient></defs>
+    <rect width="360" height="640" fill="url(#m1b)"/>
+    <path d="M30 560V430H78V560Z" fill="url(#m1s)"/><path d="M282 560V430H330V560Z" fill="url(#m1s)"/>
+    ${[440, 460, 480, 500, 520, 540].map(y => `<path d="M30 ${y}h48M282 ${y}h48" stroke="#B8935C" stroke-width="1" opacity=".5"/>`).join("")}
+    <rect x="104" y="256" width="12" height="266" fill="#D3AE76"/><rect x="244" y="256" width="12" height="266" fill="#D3AE76"/>
+    <rect x="62" y="226" width="236" height="54" rx="10" fill="#C98592"/>
+    ${canopy}${strands}
+    <rect x="66" y="262" width="20" height="260" fill="#E6C690"/><rect x="274" y="262" width="20" height="260" fill="#E6C690"/>
+    <rect x="62" y="258" width="28" height="10" fill="#D6AE72"/><rect x="270" y="258" width="28" height="10" fill="#D6AE72"/>
+    <rect x="54" y="520" width="252" height="28" fill="#B78A5B"/><rect x="54" y="520" width="252" height="5" fill="#C99B68"/><rect x="138" y="523" width="84" height="16" rx="2" fill="#F0A6B6"/>
+    <rect x="0" y="560" width="360" height="80" fill="url(#m1w)"/>${water}
+    <ellipse cx="60" cy="612" rx="16" ry="5" fill="#F4A8BD"/><ellipse cx="300" cy="604" rx="14" ry="4.5" fill="#F4A8BD"/>
+    ${swan("swan1", 130, 604, 1)}${swan("swan2", 200, 618, .85)}
+    <g class="breathe">
+      <g transform="translate(150 520) scale(.98)">${groomFig({ top: "#F2EBDD", pants: "#F2EBDD", long: true, collar: '<path d="M-6 -127L0 -112L6 -127Z" fill="#D9C79F"/>' })}</g>
+      <g transform="translate(214 520) scale(.98)">${brideFig({ skirt: "#F0B6C4", bodice: "#E58EA4", dupatta: "#FFD7DF", deco: Array.from({ length: 12 }, (_, i) => `<circle cx="${-30 + (i * 17) % 60}" cy="${-70 + (i * 23) % 62}" r="2.2" fill="#fff" opacity=".7"/>`).join("") })}</g>
+      <path d="M163 436Q182 456 201 436" fill="none" stroke="#E8A02A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 5"/>
+    </g>
+    <path d="M0 0H360V640H0Z M26 640V150Q26 40 180 34Q334 40 334 150V640Z" fill="#E3C48E" fill-rule="evenodd"/>
+    <path d="M26 640V150Q26 40 180 34Q334 40 334 150V640" fill="none" stroke="#B88C4F" stroke-width="2"/>
+    <path d="M10 640V120Q10 12 180 8Q350 12 350 120V640" fill="none" stroke="#C69E62" stroke-width="1.4" opacity=".8"/>
+    ${Array.from({ length: 11 }, (_, i) => { const a = Math.PI + (Math.PI * (i + .5)) / 11; return `<circle cx="${(180 + 168 * Math.cos(a)).toFixed(1)}" cy="${(146 + 126 * Math.sin(a)).toFixed(1)}" r="5" fill="#C39556" opacity=".7"/>`; }).join("")}
+    ${arch}
+  </svg>`;
+}
+
+/* ---- scene 3: "our story" photo wall on a warm garland backdrop ---- */
+function scenePhotos() {
+  const R = rng(5); let dots = "";
+  for (let i = 0; i < 26; i++) dots += flower(Math.round(R() * 340 + 10), Math.round(60 + R() * 560), +(5 + R() * 6).toFixed(1), ["#F1B8B0", "#F7D3C4", "#EFA59C"][i % 3], "#FFF0D0").replace(/<circle/g, '<circle opacity=".55"');
+  let strings = ""; [[30, 70, 3.8, 0], [60, 40, 4.4, .6], [300, 70, 4.2, .3], [330, 40, 3.6, 1]].forEach(([x, l, sd, sl]) => strings += marigoldString(x, 0, l + 30, sd, sl));
+  return `<svg class="art" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="m5b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCEBDD"/><stop offset="1" stop-color="#F8D9CC"/></linearGradient></defs>
+    <rect width="360" height="640" fill="url(#m5b)"/>${dots}${strings}
+    <path d="M0 8Q90 40 180 8T360 8" fill="none" stroke="#C8922A" stroke-width="2" opacity=".7"/>
+  </svg>`;
+}
+
+/* ---- scene 2: palace arches with marigold strings, bells and lamps ---- */
+function sceneArch() {
+  let strings = ""; [[58, 90, 4.2, 0], [74, 60, 3.6, .8], [92, 110, 4.6, .3], [268, 110, 4.4, .5], [286, 60, 3.8, 1.1], [302, 90, 4.1, .2], [170, 40, 4.8, .6], [190, 50, 4.3, 1.3]].forEach(([x, l, sd, sl]) => strings += marigoldString(x, 70, l + 40, sd, sl));
+  const bell = (x, y, d) => `<g class="sway" style="transform-origin:${x}px ${y}px;--sd:${3.2 + d}s;--sl:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 38}" stroke="#8A6A22" stroke-width="1.2"/><path d="M${x - 10} ${y + 62}Q${x - 10} ${y + 40} ${x} ${y + 40}Q${x + 10} ${y + 40} ${x + 10} ${y + 62}Z" fill="#CFA03A"/><ellipse cx="${x}" cy="${y + 62}" rx="11" ry="3" fill="#A87D20"/><circle cx="${x}" cy="${y + 67}" r="2.6" fill="#8A6A22"/></g>`;
+  const diya = (x, y, d) => `<g class="sway" style="transform-origin:${x}px ${y}px;--sd:${3.6 + d}s;--sl:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 52}" stroke="#8A6A22" stroke-width="1.2"/><path d="M${x - 11} ${y + 54}H${x + 11}Q${x + 8} ${y + 66} ${x} ${y + 66}Q${x - 8} ${y + 66} ${x - 11} ${y + 54}Z" fill="#C8922A"/><path class="twinkle" style="--tl:${d}s" d="M${x} ${y + 40}Q${x + 5} ${y + 48} ${x} ${y + 54}Q${x - 5} ${y + 48} ${x} ${y + 40}Z" fill="#FFB52E"/></g>`;
+  const pillar = x => `<rect x="${x}" y="330" width="34" height="300" fill="#E9C9A6"/>` + Array.from({ length: 15 }, (_, i) => `<circle cx="${x + 17 + (i % 2 ? 7 : -7)}" cy="${338 + i * 19}" r="7.2" fill="${i % 3 ? "#F59A1A" : "#FFC02E"}"/>`).join("") + `<rect x="${x - 6}" y="318" width="46" height="14" fill="#D9B48C"/><rect x="${x - 6}" y="618" width="46" height="14" fill="#D9B48C"/>`;
+  const rangoli = (cx, cy) => `<ellipse cx="${cx}" cy="${cy}" rx="78" ry="16" fill="#D8412B"/><ellipse cx="${cx}" cy="${cy}" rx="62" ry="12" fill="#F59A1A"/><ellipse cx="${cx}" cy="${cy}" rx="46" ry="9" fill="#FFD04A"/><ellipse cx="${cx}" cy="${cy}" rx="28" ry="5.5" fill="#E85A2B"/>`;
+  return `<svg class="art" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="m2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE3D2"/><stop offset="1" stop-color="#F7D4BC"/></linearGradient></defs>
+    <rect width="360" height="640" fill="url(#m2b)"/>
+    <path d="M0 0H360V70Q330 40 300 70Q270 40 240 70Q210 40 180 70Q150 40 120 70Q90 40 60 70Q30 40 0 70Z" fill="#E7B79A" opacity=".8"/>
+    ${Array.from({ length: 12 }, (_, i) => `<circle cx="${15 + i * 30}" cy="22" r="9" fill="none" stroke="#C98B6A" stroke-width="1.2"/><circle cx="${15 + i * 30}" cy="22" r="3" fill="#C98B6A"/>`).join("")}
+    <path d="M0 640V330Q0 240 60 220Q100 206 120 260V640Z" fill="#F4C8A8" opacity=".5"/><path d="M360 640V330Q360 240 300 220Q260 206 240 260V640Z" fill="#F4C8A8" opacity=".5"/>
+    <path d="M36 640V300Q36 190 180 170Q324 190 324 300V640" fill="none" stroke="#D9A07C" stroke-width="2.5"/>
+    <path d="M52 640V310Q52 210 180 190Q308 210 308 310V640" fill="none" stroke="#D9A07C" stroke-width="1.2" opacity=".8"/>
+    ${pillar(8)}${pillar(318)}
+    ${strings}${bell(36, 66, 0)}${diya(122, 66, .5)}${bell(324, 66, .4)}${diya(238, 66, .9)}
+    <g opacity=".9">${flower(120, 260, 12, "#F59A1A")}${flower(250, 280, 10, "#FFC02E")}${flower(300, 250, 9, "#F59A1A")}${flower(66, 300, 8, "#FFC02E")}</g>
+    ${rangoli(76, 626)}${rangoli(284, 626)}
+  </svg>`;
+}
+
+/* ---- scene 3: starry night reception ---- */
+function sceneNight() {
+  const R = rng(5); let stars = "", vines = "", rain = "", chand = "", floor = "";
+  for (let i = 0; i < 90; i++) stars += `<circle class="twinkle" style="--tl:${(R() * 3).toFixed(1)}s" cx="${(R() * 360).toFixed(0)}" cy="${(R() * 470).toFixed(0)}" r="${(0.5 + R() * 1.2).toFixed(1)}" fill="${R() > .8 ? "#FFE9A8" : "#fff"}"/>`;
+  for (let x = 6; x < 360; x += 14) { const len = 20 + R() * 70; vines += `<path d="M${x} 0Q${x + +(R() * 10 - 5).toFixed(0)} ${len / 2} ${x + +(R() * 8 - 4).toFixed(0)} ${len.toFixed(0)}" stroke="#2F7A3E" stroke-width="3" fill="none"/>`; for (let y = 8; y < len; y += 11) vines += `<ellipse cx="${x + +(R() * 8 - 4).toFixed(1)}" cy="${y}" rx="5.5" ry="3.2" fill="${R() > .5 ? "#3E8F4A" : "#25682F"}" transform="rotate(${(R() * 80 - 40).toFixed(0)} ${x} ${y})"/>`; }
+  for (let i = 0; i < 12; i++) { const x = 14 + i * 30 + (R() * 10 - 5), y = 24 + R() * 40; vines += flower(x, y, 8 + R() * 4, ["#C8283A", "#E04A5C", "#F2A0B0"][i % 3], "#7A1020"); }
+  for (let x = 20; x < 340; x += 7) { const h = 20 + R() * 70; rain += `<line style="--tl:${(R() * 2).toFixed(1)}s" x1="${x}" y1="${(470 - h).toFixed(0)}" x2="${x}" y2="470" stroke="${R() > .5 ? "#FFE9B0" : "#fff"}" stroke-width="1.2" stroke-dasharray="1.2 3.4"/>`; }
+  [[70, 56], [290, 56]].forEach(([cx, cy]) => { chand += `<line x1="${cx}" y1="0" x2="${cx}" y2="${cy}" stroke="#bbb" stroke-width="1"/>`; for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI; chand += `<path d="M${cx} ${cy}L${(cx + Math.cos(a) * 28 - 0).toFixed(1)} ${(cy + 14 + Math.sin(a) * 6).toFixed(1)}" stroke="#E8EEF8" stroke-width=".8"/><circle cx="${(cx + Math.cos(a) * 28).toFixed(1)}" cy="${(cy + 14 + Math.sin(a) * 6).toFixed(1)}" r="2" fill="#DDE9FF"/>`; } chand += `<path d="M${cx - 22} ${cy + 20}Q${cx} ${cy + 46} ${cx + 22} ${cy + 20}Z" fill="#DDE9FF" opacity=".75"/><circle cx="${cx}" cy="${cy + 20}" r="12" fill="#FFF3C8" opacity=".25"/>`; });
+  const rows = 6, vx = 180, vy = 520; let y0 = 520;
+  for (let r = 0; r < rows; r++) {
+    const y1 = y0 + 12 + r * 9, w0 = 22 + r * 14, w1 = 22 + (r + 1) * 14;
+    for (let c = -9; c < 9; c++) floor += `<polygon points="${vx + c * w0},${y0} ${vx + (c + 1) * w0},${y0} ${vx + (c + 1) * w1},${y1} ${vx + c * w1},${y1}" fill="${(c + r) % 2 ? "#F2F2F2" : "#111"}"/>`;
+    y0 = y1;
+  }
+  const archGlow = x => `<path d="M${x} 540V420Q${x} 360 ${x + 44} 360Q${x + 88} 360 ${x + 88} 420V540" fill="none" stroke="#B8975A" stroke-width="2" opacity=".75"/><path d="M${x + 8} 540V424Q${x + 8} 370 ${x + 44} 370Q${x + 80} 370 ${x + 80} 424V540" fill="none" stroke="#B8975A" stroke-width="1" opacity=".5"/>${flower(x + 18, 420, 10, "#F6E6E0", "#F2C5C5")}${flower(x + 70, 450, 9, "#F6E6E0", "#F2C5C5")}${flower(x + 44, 372, 9, "#F2B8C0", "#fff")}`;
+  return `<svg class="art" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="m3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060C"/><stop offset="1" stop-color="#150F1B"/></linearGradient><radialGradient id="m3g" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".28"/><stop offset="1" stop-color="#FFE0A0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="360" height="640" fill="url(#m3b)"/><rect y="300" width="360" height="300" fill="url(#m3g)"/>
+    ${stars}${floor}
+    ${archGlow(40)}${archGlow(232)}
+    <g class="lightrain">${rain}</g>
+    <g class="breathe">
+      <g transform="translate(158 586) scale(1.02)">${groomFig({ top: "#1A1A1D", pants: "#1A1A1D", collar: '<path d="M-8 -127L0 -100L8 -127Z" fill="#F4F4F4"/><path d="M-3 -122L0 -115L3 -122L0 -108Z" fill="#111"/>', hair: "#0E0A09" })}</g>
+      <g transform="translate(212 586) scale(1.02)">${brideFig({ skirt: "#8F7660", bodice: "#7C6550", sleeve: "#8F7660", deco: Array.from({ length: 26 }, (_, i) => `<circle cx="${-36 + (i * 13) % 72}" cy="${-98 + (i * 17) % 96}" r="1.5" fill="#F4E2BE" opacity=".8"/>`).join("") })}</g>
+    </g>
+    ${vines}${chand}
+  </svg>`;
+}
+
+/* ---- scene 4: couple on a garden swing, seen from behind ---- */
+function sceneSwing() {
+  const R = rng(9); let trees = "", flowers = "", rays = "";
+  for (let i = 0; i < 9; i++) trees += `<rect x="${(i * 46 - 20) + R() * 20}" y="${R() * 40}" width="${14 + R() * 18}" height="640" fill="${["#6C8A5C", "#5E7C4E", "#7E9A6A"][i % 3]}" opacity="${(0.18 + R() * 0.25).toFixed(2)}"/>`;
+  for (let i = 0; i < 4; i++) rays += `<polygon points="${60 + i * 70},0 ${100 + i * 70},0 ${40 + i * 90},520 ${i * 90 - 10},520" fill="#FFFBE0" opacity=".16"/>`;
+  for (let x = 4; x < 360; x += 12) { const h = 14 + R() * 34; flowers += `<line x1="${x}" y1="640" x2="${x + +(R() * 6 - 3).toFixed(0)}" y2="${(640 - h).toFixed(0)}" stroke="#6FA060" stroke-width="2"/><circle cx="${x + 2}" cy="${(640 - h - 3).toFixed(0)}" r="${(3 + R() * 2.5).toFixed(1)}" fill="#fff"/>`; }
+  const pot = (x, y, d) => `<g class="sway" style="transform-origin:${x}px 0px;--sd:${4 + d}s;--sl:${d}s"><line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="#9AA88A" stroke-width="1.2"/><path d="M${x - 12} ${y}H${x + 12}L${x + 8} ${y + 16}H${x - 8}Z" fill="#7F9A78"/><path d="M${x - 14} ${y}q-6 22 4 34M${x + 14} ${y}q6 22 -4 34M${x} ${y}q0 26 0 38" stroke="#5E8E58" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  return `<svg class="art" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="m4b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F0D2"/><stop offset=".5" stop-color="#C9DDB2"/><stop offset="1" stop-color="#EAF2DE"/></linearGradient>
+      <radialGradient id="m4s" cx=".25" cy=".08" r=".7"><stop offset="0" stop-color="#FFFBE0" stop-opacity=".9"/><stop offset="1" stop-color="#FFFBE0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="360" height="640" fill="url(#m4b)"/>${trees}<rect width="360" height="640" fill="url(#m4s)"/>${rays}
+    ${pot(36, 4, 0)}${pot(326, 6, .8)}
+    <g class="swing">
+      <line x1="112" y1="-4" x2="116" y2="500" stroke="#A98A5E" stroke-width="3"/><line x1="256" y1="-4" x2="252" y2="500" stroke="#A98A5E" stroke-width="3"/>
+      <path d="M118 520Q104 600 98 660H236Q228 600 214 520Z" fill="#FFF" opacity=".5"/>
+      <rect x="104" y="498" width="156" height="14" rx="3" fill="#4A2A1E"/>
+      <path d="M170 510L166 610H196L196 510Z" fill="#F3EEE4"/><path d="M200 510L204 610H232L228 510Z" fill="#F3EEE4"/>
+      <path d="M126 512Q120 560 118 620Q150 640 170 620L172 512Z" fill="#EBC9C0"/>
+      <path d="M178 500Q172 430 188 410Q206 400 224 410Q240 430 232 500Z" fill="#F4EFE6"/>
+      ${Array.from({ length: 16 }, (_, i) => `<circle cx="${186 + (i * 7) % 44}" cy="${430 + (i * 13) % 66}" r="1.6" fill="#C9B88E"/>`).join("")}
+      <rect x="199" y="392" width="12" height="14" fill="${SKIN}"/><circle cx="205" cy="382" r="17" fill="#2A1C17"/><ellipse cx="190" cy="388" rx="3" ry="5" fill="${SKIN}"/>
+      <path d="M128 506Q124 436 140 412Q158 402 176 414Q190 436 184 506Z" fill="#F0D6CC"/>
+      <g transform="rotate(7 160 400)"><path d="M146 394Q140 440 146 520L176 520Q182 440 176 394Z" fill="#1C1210"/><circle cx="160" cy="384" r="17" fill="#1C1210"/><rect x="154" y="394" width="12" height="12" fill="${SKIN}" opacity=".0"/><circle cx="166" cy="374" r="3" fill="#E8D3A0"/><circle cx="156" cy="372" r="2.2" fill="#E8D3A0"/></g>
+      <path d="M142 376Q124 470 104 640L206 640Q180 480 176 376Z" fill="#fff" opacity=".4"/>
+    </g>
+    ${flowers}
+  </svg>`;
+}
+
+/* =====================================================================
+   SCENE TABLE: what each scene is called, how long it plays, its
+   artwork, its text, and its particle effect.
+   ===================================================================== */
+const SCENES = [
+  { id: "mandap", cls: "s1", effect: "petals", art: sceneMandap,
+    text: () => `<p class="tx l inv" style="--d:.2s">${esc(t("invocation"))}</p><p class="tx l title" style="--d:.5s"><span id="typed"></span><span class="cur"></span></p>` },
+  { id: "arch", cls: "s2", effect: "marigold", art: sceneArch,
+    text: () => `<div class="tx">
+      <p class="tg l" style="--d:.2s">${esc(t("together"))}</p>
+      <p class="nm l" style="--d:.6s">${esc(tx(CONFIG.groom))}</p>
+      <p class="pr l" style="--d:.9s">${esc(t("son", { f: CONFIG.groom.father, m: CONFIG.groom.mother }))}</p>
+      <p class="amp l" style="--d:1.3s">&amp;</p>
+      <p class="nm l" style="--d:1.6s">${esc(tx(CONFIG.bride))}</p>
+      <p class="pr l" style="--d:1.9s">${esc(t("daughter", { f: CONFIG.bride.father, m: CONFIG.bride.mother }))}</p>
+      <p class="msg l" style="--d:2.6s">${esc(tx(CONFIG.message) || t("invite"))}</p></div>` },
+  { id: "photos", cls: "s5", effect: "petals", art: scenePhotos,
+    text: () => { const ph = CONFIG.photos.slice(0, 4);
+      return `<div class="tx"><p class="hd l" style="--d:.2s">${esc(t("story"))}</p><div class="polas n${ph.length}">${ph.map((p, i) => `<figure class="pola" style="--d:${(.6 + i * .8).toFixed(1)}s"><div class="im">${p.src ? `<img src="${esc(p.src)}" alt="" decoding="async">` : `<div class="em">${ic("heart")}<span>${esc(t("yourPhoto"))}</span></div>`}</div><figcaption>${esc(tx(p.caption || {}))}</figcaption></figure>`).join("")}</div></div>`; } },
+  { id: "night", cls: "s3", effect: "sparkle", art: sceneNight,
+    text: () => { const ev = CONFIG.events[CONFIG.events.length - 1], d = new Date(ev.start);
+      const day = LANG === "en" ? `${ord(dayNum(ev.start))} ${fmt(ev.start, { month: "long" })} ${fmt(ev.start, { year: "numeric" })}` : fmt(ev.start, { day: "numeric", month: "long", year: "numeric" });
+      const parts = tx(ev.title).split(" & "), t1 = parts[0], t2 = parts[1] || "";
+      return `<div class="tx">
+      <p class="tag l" style="--d:.2s">${esc(t("recTag"))}</p>
+      <p class="rt l" style="--d:.7s">${esc(t1)}${t2 ? `<i>&amp; ${esc(t2)}</i>` : ""}</p>
+      <p class="dt l" style="--d:1.4s">${esc(day)}</p>
+      <p class="tm l" style="--d:1.7s">${esc(fmt(ev.start, { hour: "numeric", minute: "2-digit" }))} ${esc(t("onwards"))}</p>
+      <p class="vn l" style="--d:2.1s"><b>${esc(t("venue"))}</b>${esc(ev.venue)}<br>${esc(ev.address)}</p></div>`; } },
+  { id: "swing", cls: "s4", effect: "pollen", art: sceneSwing, last: true,
+    text: () => {
+      const evs = CONFIG.events, days = evs.map(e => dayNum(e.start).toLocaleString(LOCALES[LANG])), mon = fmt(evs[0].start, { month: "long", year: "numeric" });
+      const dayStr = days.length > 1 ? days.slice(0, -1).join(", ") + ({ en: " & ", mr: " व ", hi: " और " }[LANG]) + days[days.length - 1] : days[0];
+      const rows = evs.map(e => `<li><div><b>${esc(tx(e.title))}</b><span>${esc(fmt(e.start, { day: "numeric", month: "short" }))} · ${esc(fmt(e.start, { hour: "numeric", minute: "2-digit" }))} · ${esc(tx(e.city))}</span></div><a href="${esc(mapsLink(e))}" target="_blank" rel="noopener" aria-label="${esc(t("mapsFor", { v: e.venue }))}">${ic("pin")}</a></li>`).join("");
+      const c = CONFIG.contacts[0];
+      return `<div class="tx">
+      <p class="p l" style="--d:.2s">${esc(t("p1"))}</p><p class="p l" style="--d:.8s">${esc(t("p2"))}</p>
+      <p class="sd l" style="--d:1.5s">${esc(t("save"))}</p>
+      <p class="days l" style="--d:1.8s">${esc(dayStr)} ${esc(mon)}</p>
+      <ul class="evs l" style="--d:2.2s">${rows}</ul>
+      <p class="ct l" style="--d:2.6s">${esc(t("contact"))}: ${esc(c.name)} · <a href="tel:${esc(c.phone.replace(/[^+\d]/g, ""))}">${esc(c.phone)}</a></p></div>`; },
+    actions: () => {
+      const w = CONFIG.events[1] || CONFIG.events[0];
+      const g = new URLSearchParams({ action: "TEMPLATE", text: `${tx(CONFIG.groom)} & ${tx(CONFIG.bride)}`, dates: new Date(w.start).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "") + "/" + new Date(w.end).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""), location: `${w.venue}, ${w.address}` });
+      const wa = `https://wa.me/${CONFIG.rsvpWhatsApp.replace(/\D/g, "")}?text=` + encodeURIComponent(t("wa", { g: tx(CONFIG.groom), b: tx(CONFIG.bride) }));
+      return `<a class="btn" href="https://calendar.google.com/calendar/render?${esc(g.toString())}" target="_blank" rel="noopener">${ic("cal")}${esc(t("calAdd"))}</a>
+        <a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">${ic("wa")}${esc(t("rsvp"))}</a>
+        <button class="btn g" type="button" id="replay">${ic("redo")}${esc(t("replay"))}</button>`;
+    } },
+];
+
+if (!CONFIG.photos.length || (!CONFIG.demoPhotos && !CONFIG.photos.some(p => p.src))) SCENES.splice(SCENES.findIndex(s => s.id === "photos"), 1);
+
+/* ===================== particles: petals, sparkles, pollen ===================== */
+const fx = (() => {
+  const cv = $("#fx"), ctx = cv.getContext("2d"); let W = 0, H = 0, parts = [], mode = null, raf = 0, last = 0;
+  const R = Math.random;
+  function resize() { const d = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  const make = (m, init) => {
+    if (m === "petals") { const pink = R() > .45; return { k: "p", x: R() * W, y: init ? R() * H : -20, vx: (R() - .5) * .3, vy: .5 + R() * .7, s: 4 + R() * 5, r: R() * 6, vr: (R() - .5) * .04, ph: R() * 6, c: pink ? "#F4B6C4" : "#FFFFFF", a: .85 }; }
+    if (m === "marigold") { return { k: "p", x: R() * W, y: init ? R() * H : -20, vx: (R() - .5) * .3, vy: .55 + R() * .6, s: 4 + R() * 3.5, r: R() * 6, vr: (R() - .5) * .05, ph: R() * 6, c: R() > .5 ? "#F59A1A" : "#FFC02E", a: .9 }; }
+    if (m === "sparkle") { return { k: "s", x: R() * W, y: init ? R() * H : H + 10, vx: (R() - .5) * .1, vy: -(.1 + R() * .35), s: 1 + R() * 2.2, ph: R() * 6, c: R() > .5 ? "#FFE9A8" : "#FFFFFF", a: 1 }; }
+    return { k: "d", x: R() * W, y: init ? R() * H : H + 10, vx: (R() - .5) * .25, vy: -(.15 + R() * .3), s: 1.5 + R() * 2.5, ph: R() * 6, c: "#FFFDE6", a: .75 };
+  };
+  function frame(ts) {
+    raf = requestAnimationFrame(frame); const dt = Math.min(2.5, (ts - last) / 16.7 || 1); last = ts; ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.ph += .02 * dt; p.x += (p.vx + Math.sin(p.ph) * .35) * dt; p.y += p.vy * dt; p.r = (p.r || 0) + (p.vr || 0) * dt;
+      if (p.y > H + 24 || p.y < -30) Object.assign(p, make(mode, false));
+      ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = p.a * (p.k === "s" ? (.4 + .6 * Math.abs(Math.sin(p.ph * 2))) : 1);
+      ctx.fillStyle = p.c;
+      if (p.k === "p") { ctx.rotate(p.r); ctx.scale(1, .5 + .5 * Math.abs(Math.sin(p.ph * 1.7))); ctx.beginPath(); ctx.ellipse(0, 0, p.s * .6, p.s, 0, 0, 7); ctx.fill(); }
+      else if (p.k === "s") { ctx.beginPath(); ctx.moveTo(0, -p.s * 2.4); ctx.quadraticCurveTo(0, 0, p.s * 2.4, 0); ctx.quadraticCurveTo(0, 0, 0, p.s * 2.4); ctx.quadraticCurveTo(0, 0, -p.s * 2.4, 0); ctx.quadraticCurveTo(0, 0, 0, -p.s * 2.4); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(0, 0, p.s, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  return {
+    set(m) {
+      if (REDUCED) { return; }
+      resize(); mode = m; const n = m === "sparkle" ? 40 : m === "pollen" ? 30 : 26; parts = Array.from({ length: n }, () => make(m, true));
+      if (!raf) raf = requestAnimationFrame(frame);
+    },
+    resize,
+  };
+})();
+addEventListener("resize", () => fx.resize());
+
+/* ===================== music: your mp3, or a soft raga made in the browser ===================== */
+const music = {
+  on: false, audio: null, ctx: null, timer: null, master: null,
+  start() {
+    if (CONFIG.music) {
+      if (!this.audio) { this.audio = new Audio(CONFIG.music); this.audio.loop = true; this.audio.volume = .6; }
+      this.audio.play().catch(() => {});
+    } else this.raga();
+    this.on = true; updateMute();
+  },
+  stop() { if (this.audio) this.audio.pause(); if (this.ctx) this.ctx.suspend(); this.on = false; updateMute(); },
+  raga() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ac = this.ctx = new AC(), master = ac.createGain(); master.gain.value = .24;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2800;
+    const dly = ac.createDelay(); dly.delayTime.value = .31; const fb = ac.createGain(); fb.gain.value = .34;
+    lp.connect(master); lp.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(master); master.connect(ac.destination);
+    const cache = {};
+    const pluck = f => cache[f] || (cache[f] = (() => { const sr = ac.sampleRate, len = Math.floor(sr * 3.6), N = Math.round(sr / f), b = ac.createBuffer(1, len, sr), y = b.getChannelData(0);
+      for (let i = 0; i < N; i++) y[i] = (Math.random() * 2 - 1) * .5; for (let i = N; i < len; i++) y[i] = .4985 * (y[i - N] + y[i - N - 1]); for (let i = len - 2000; i < len; i++) y[i] *= (len - i) / 2000; return b; })());
+    const SA = 138.59, hz = semi => SA * Math.pow(2, semi / 12);
+    // Raga Yaman phrase (semitones above Sa); the drone is Pa-Sa-Sa-Sa
+    const phrase = [12, 14, 16, 18, 19, 18, 16, 14, 12, 16, 14, 11, 12, 14, 12, 7, 11, 12, 14, 16, 19, 21, 19, 18, 16, 14, 12];
+    const dur = [1, 1, 1, 1.5, 1.5, 1, 1, 1.5, 2, 1, 1, 1.5, 2.5, 1, 1, 2, 1, 1, 1, 1.5, 1.5, 1, 1, 1, 1, 1.5, 3];
+    let next = ac.currentTime + .1, di = 0, ni = 0, nextM = ac.currentTime + 3;
+    const play = (f, at, g) => { const s = ac.createBufferSource(); s.buffer = pluck(Math.round(f * 100) / 100); const v = ac.createGain(); v.gain.value = g; s.connect(v); v.connect(lp); s.start(at); };
+    const schedule = () => {
+      while (next < ac.currentTime + 1.5) { play([hz(-5), hz(0), hz(0), hz(-12)][di % 4], next, di % 4 === 3 ? .85 : .6); next += di % 4 === 3 ? 1.5 : .75; di++; }
+      while (nextM < ac.currentTime + 1.5) { play(hz(phrase[ni % phrase.length]), nextM, .5); nextM += dur[ni % dur.length] * .9; ni++; }
+    };
+    schedule(); this.timer = setInterval(schedule, 400);
+  },
+};
+function updateMute() { $("#mute").setAttribute("aria-label", music.on ? t("muteOn") : t("muteOff")); $("#muteIco").innerHTML = music.on ? ICON.on : ICON.off; }
+$("#mute").addEventListener("click", e => { e.stopPropagation(); music.on ? music.stop() : music.start(); });
+
+/* ===================== player: cross-fading scenes, progress bars, tap / hold ===================== */
+const player = { i: -1, el: 0, paused: false, held: false, running: false, last: 0, raf: 0, typeTimer: 0 };
+function buildScenes() {
+  $("#scenes").innerHTML = SCENES.map((s, i) => `<section class="sc ${s.cls}" data-i="${i}" aria-label="${esc(s.id)}">${s.art()}${s.text()}${s.actions ? `<div class="actions">${s.actions()}</div>` : ""}</section>`).join("");
+  $("#bars").innerHTML = SCENES.map(() => "<i><b></b></i>").join("");
+  const rp = $("#replay"); if (rp) rp.addEventListener("click", e => { e.stopPropagation(); go(0); });
+  if (player.i >= 0) { $$(".sc")[player.i].classList.add("on"); $$("#bars i").forEach((b, k) => b.classList.toggle("done", k < player.i)); typeTitle(); }
+}
+function typeTitle() {
+  clearInterval(player.typeTimer); const el = $("#typed"); if (!el) return;
+  const full = t("title"); if (REDUCED) { el.textContent = full; $(".cur") && ($(".cur").style.display = "none"); return; }
+  let n = 0; el.textContent = ""; setTimeout(() => { player.typeTimer = setInterval(() => { el.textContent = full.slice(0, ++n); if (n >= full.length) clearInterval(player.typeTimer); }, 90); }, 900);
+}
+function go(i) {
+  i = Math.max(0, Math.min(SCENES.length - 1, i));
+  const scs = $$(".sc"); scs.forEach((s, k) => { if (k !== i) s.classList.remove("on"); });
+  const cur = scs[i]; cur.classList.remove("on"); void cur.offsetWidth; cur.classList.add("on");   // restart the text animations
+  player.i = i; player.el = 0; $$("#bars i").forEach((b, k) => { b.classList.toggle("done", k < i); b.firstChild.style.width = k < i ? "100%" : "0"; });
+  fx.set(SCENES[i].effect); if (SCENES[i].id === "mandap") typeTitle();
+}
+function tick(ts) {
+  player.raf = requestAnimationFrame(tick); const dt = Math.min(100, ts - player.last); player.last = ts;
+  if (!player.running || player.paused || player.held) return;
+  const s = SCENES[player.i], dur = CONFIG.seconds[s.id] * 1000; player.el += dt;
+  const bar = $$("#bars i b")[player.i]; if (bar) bar.style.width = Math.min(100, player.el / dur * 100) + "%";
+  if (player.el >= dur) { if (s.last) { player.running = false; if (bar) bar.style.width = "100%"; } else go(player.i + 1); }
+}
+function startShow(silent) {
+  $("#cover").classList.add("gone"); $("#col").classList.add("started"); if (!silent) music.start(); player.running = true; go(0);
+  if (!player.raf) { player.last = performance.now(); player.raf = requestAnimationFrame(tick); }
+}
+$("#cover").addEventListener("click", e => { if (e.target.closest(".lang")) return; startShow(); });
+$("#cover").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startShow(); } });
+
+// tap right = next, tap left = back, hold = pause
+(() => {
+  const col = $("#col"); let timer = 0, held = false, sx = 0;
+  col.addEventListener("pointerdown", e => {
+    if (!player.running && player.i < 0) return; if (e.target.closest("a,button,.lang,.cover")) return;
+    held = false; sx = e.clientX; clearTimeout(timer); timer = setTimeout(() => { held = true; player.held = true; col.classList.add("hold"); }, 260);
+  });
+  const end = e => {
+    clearTimeout(timer); if (player.i < 0) return; if (e.target.closest && e.target.closest("a,button,.lang")) { player.held = false; col.classList.remove("hold"); return; }
+    if (held) { held = false; player.held = false; col.classList.remove("hold"); return; }
+    if (sx === 0 && !e.clientX) return;
+    const r = col.getBoundingClientRect(); if (Math.abs(e.clientX - sx) > 12) return;
+    (e.clientX - r.left) < r.width * .3 ? go(player.i - 1) : go(player.i + 1); player.running = true; sx = 0;
+  };
+  col.addEventListener("pointerup", end); col.addEventListener("pointercancel", () => { clearTimeout(timer); held = false; player.held = false; col.classList.remove("hold"); });
+})();
+addEventListener("keydown", e => { if (player.i < 0) return; if (e.key === "ArrowRight") go(player.i + 1); if (e.key === "ArrowLeft") go(player.i - 1); });
+document.addEventListener("visibilitychange", () => { player.held = document.hidden; });
+
+/* ===================== language + boot ===================== */
+function applyText() {
+  document.documentElement.lang = LANG;
+  $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+  $("#cvNames").innerHTML = `${esc(tx(CONFIG.groom))}<i>&amp;</i>${esc(tx(CONFIG.bride))}`;
+  $("#cvDate").textContent = fmt(CONFIG.events[1] ? CONFIG.events[1].start : CONFIG.events[0].start, { day: "numeric", month: "long", year: "numeric" });
+  $("#badge").textContent = t("paused");
+  buildScenes(); updateMute();
+}
+$$(".lang button").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); LANG = b.dataset.lang; try { localStorage.setItem("story-lang", LANG); } catch (er) {} applyText(); }));
+applyText();
+
+/* ---- website hook: the demo studio pushes new details in here so the preview updates live.
+   (A normal invitation never receives these messages, so this is safe to leave in.) ---- */
+addEventListener("message", e => {
+  const d = e.data; if (!d || d.type !== "studio-config") return;
+  const merge = (a, b) => { for (const k in b) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) merge(a[k] = a[k] || {}, b[k]); else a[k] = b[k]; } };
+  const oldMusic = CONFIG.music; merge(CONFIG, d.config || {});
+  if (d.lang && I18N[d.lang]) LANG = d.lang;
+  if (CONFIG.music !== oldMusic) { const was = music.on; music.stop(); music.audio = null; if (was) music.start(); }
+  applyText();
+  if (d.autostart && player.i < 0) { startShow(true); player.running = true; }
+  if (typeof d.scene === "number" && player.i >= 0) go(d.scene);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { /* fonts ready: nothing to redraw */ });
+</script>
+
+</body>
+</html>

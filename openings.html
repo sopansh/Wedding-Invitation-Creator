@@ -1,0 +1,800 @@
+<title>Wedding Opening Themes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Italiana&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600&family=Tiro+Devanagari+Marathi&display=swap">
+
+<!--
+  OPENING THEMES · prototype gallery
+  Five code-drawn (CSS + SVG) openings for wedding invitations.
+  Each one is a self-contained block: its CSS is under its own heading,
+  its markup comes from OPENINGS.<id>.html(), and OPENINGS.<id>.open()
+  plays it. Later each block becomes a React component, and a template
+  can swap it for a video clip without touching the rest of the page.
+  EDIT HERE: couple details are in COUPLE at the top of the script.
+-->
+
+<style>
+/* Layout: one 480px phone column centred on a dark ground; the opening fills the column, a theme picker floats at the bottom.
+   Single deliberate dark presentation ground, so no light/dark switching; each theme sets its own colours. */
+:root {
+  --ground: #17110E;
+  --chip: rgba(30, 22, 18, .82);
+  --chip-ink: #F1E4CC;
+  --chip-on: #E2C27C;
+  --chip-on-ink: #2A1A0E;
+  --f-body: "Plus Jakarta Sans", "Tiro Devanagari Marathi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-deva: "Tiro Devanagari Marathi", "Noto Serif Devanagari", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--chip-ink); font-family: var(--f-body); overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--chip-on); outline-offset: 3px; }
+
+.col {
+  position: relative; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,.6);
+}
+.op { position: absolute; inset: 0; z-index: 5; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.op.done { opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
+.cta {
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 108px); z-index: 20;
+  margin: 0; text-align: center; font-size: 13px; letter-spacing: .08em;
+  animation: ctaPulse 2.2s ease-in-out infinite; transition: opacity .4s ease;
+}
+.is-open .cta { opacity: 0; animation: none; }
+@keyframes ctaPulse { 50% { opacity: .45; } }
+.deva { font-family: var(--f-deva); }
+
+/* ---------- revealed page (what sits under every opening) ---------- */
+.reveal {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-items: center; text-align: center;
+  padding: 40px max(24px, env(safe-area-inset-left, 0px)) 150px max(24px, env(safe-area-inset-right, 0px));
+  background: var(--rv-bg); color: var(--rv-ink);
+}
+.reveal .inner { opacity: 0; transform: translateY(18px); transition: opacity 1s ease .2s, transform 1s ease .2s; }
+.revealed .reveal .inner { opacity: 1; transform: none; }
+.reveal .inv { font-family: var(--f-deva); font-size: 16px; color: var(--rv-accent); margin: 0; }
+.reveal .eyebrow { margin: 22px 0 0; font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--rv-accent); }
+.reveal .names { margin: 12px 0 0; font-family: var(--rv-font); font-size: var(--rv-size, 52px); line-height: 1.05; font-weight: 500; }
+.reveal .names i { display: block; font-style: normal; font-size: .5em; color: var(--rv-accent); margin: 4px 0; }
+.reveal .when { margin: 20px 0 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+.reveal .tag { display: inline-block; margin-top: 28px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rv-accent); font-size: 12px; color: var(--rv-ink); }
+.reveal .tag b { font-weight: 600; }
+.replay { margin-top: 14px; background: none; border: 0; color: var(--rv-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 13px; }
+
+
+/* ---------- colour palette system ----------
+   Each palette is just three colours: --base (main), --tint (paper) and --metal (gold or silver trim).
+   Everything else below is derived from them, so adding a palette is one line in PALETTES. */
+.col {
+  --base: #7A1729; --tint: #FCF6EA; --metal: #A97C2F;
+  --deep: color-mix(in srgb, var(--base) 42%, #000);
+  --dark: color-mix(in srgb, var(--base) 68%, #000);
+  --mid: var(--base);
+  --light: color-mix(in srgb, var(--base) 78%, #fff);
+  --pale: color-mix(in srgb, var(--base) 18%, var(--tint));
+  --ink: var(--ink-o, color-mix(in srgb, var(--base) 45%, #000));
+  --soft: color-mix(in srgb, var(--ink) 62%, var(--tint));
+  --gold: var(--metal);
+  --goldl: color-mix(in srgb, var(--metal) 55%, #fff);
+  --seal: var(--seal-o, var(--dark));
+}
+/* ---------- picker ---------- */
+.picker {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 14px) max(12px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(transparent, rgba(10,6,4,.55) 35%);
+}
+.picker .row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+.picker .row::-webkit-scrollbar { display: none; }
+.picker button {
+  flex: none; border: 1px solid rgba(226,194,124,.45); background: var(--chip); color: var(--chip-ink);
+  border-radius: 14px; padding: 8px 12px; text-align: left; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.picker button b { display: block; font-size: 13px; font-weight: 600; }
+.picker button small { display: block; font-size: 11px; opacity: .75; }
+.picker button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+
+/* =====================================================================
+   1. ROYAL CURTAINS  · traditional, grand  (re-colours with the palette)
+   ===================================================================== */
+.op-curtains { background: var(--deep); }
+.op-curtains .curtain {
+  position: absolute; top: 0; bottom: 0; width: 51%;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.35), transparent 18%, transparent 82%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(90deg, var(--deep) 0, var(--mid) 14px, var(--light) 22px, var(--dark) 32px, var(--deep) 44px);
+  transition: transform 1.9s cubic-bezier(.72,0,.18,1);
+}
+.op-curtains .curtain::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(255,235,210,.2), transparent 60%); }
+.op-curtains .curtain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(90deg, var(--goldl) 0 2px, transparent 2px 5px); border-top: 3px solid var(--gold); }
+.op-curtains .l { left: 0; box-shadow: inset -6px 0 0 var(--gold); }
+.op-curtains .r { right: 0; box-shadow: inset 6px 0 0 var(--gold); }
+.op-curtains .valance { position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 2; transition: transform 1.4s cubic-bezier(.72,0,.18,1) .5s; }
+.op-curtains .valance svg { width: 100%; height: 100%; display: block; }
+.op-curtains .stage { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); width: min(310px, 84%); padding: 84px 20px 34px; text-align: center; z-index: 3; color: var(--goldl); transition: opacity .6s ease, transform .8s ease; }
+.op-curtains .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--goldl); }
+.op-curtains .stage svg path:first-child { fill: color-mix(in srgb, var(--deep) 86%, transparent); }
+.op-curtains .stage svg path { vector-effect: non-scaling-stroke; }
+.op-curtains .inv { position: relative; font-family: var(--f-deva); font-size: 16px; margin: 0; }
+.op-curtains .sv { position: relative; font-family: "Cinzel", serif; letter-spacing: .3em; font-size: 12px; margin: 14px 0 2px; }
+.op-curtains .names { position: relative; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 38px; line-height: 1.05; margin: 0; color: color-mix(in srgb, var(--metal) 22%, #fff); }
+.op-curtains .names i { display: block; font-size: 24px; color: var(--goldl); }
+.op-curtains .seal {
+  width: 104px; height: 104px; margin: 22px auto 0; border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--seal) 68%, #fff), var(--seal) 45%, color-mix(in srgb, var(--seal) 70%, #000));
+  box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 -6px 12px rgba(0,0,0,.35);
+  display: grid; place-items: center; position: relative;
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 34px; color: var(--goldl);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.op-curtains .seal::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--goldl) 70%, transparent); }
+@keyframes breathe { 50% { transform: scale(1.045); } }
+.op-curtains .cta { color: var(--goldl); }
+.op-curtains.is-open { background: transparent; transition: background .3s .3s; }
+.op-curtains.is-open .l { transform: translateX(-104%) skewX(-2deg); }
+.op-curtains.is-open .r { transform: translateX(104%) skewX(2deg); }
+.op-curtains.is-open .valance { transform: translateY(-105%); }
+.op-curtains.is-open .stage { opacity: 0; transform: translate(-50%, -50%) scale(1.12); }
+
+/* =====================================================================
+   2. TEMPLE DOORS  · heritage, sacred
+   ===================================================================== */
+.op-doors { background: #140B06; }
+.op-doors .glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 62%, #FFF1C9 0, #FFC861 10%, #E88A1A 26%, #7A2E0A 50%, #140B06 78%);
+  transition: transform 1.4s ease 1.2s, filter 1.4s ease 1.2s;
+}
+.op-doors .diya { position: absolute; left: 50%; top: 62%; width: 90px; transform: translate(-50%, -30%); }
+.op-doors .flame { transform-origin: 45px 34px; animation: flicker .18s ease-in-out infinite alternate; }
+@keyframes flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.94, 1.06) rotate(2deg); } }
+.op-doors.is-open .glow { transform: scale(1.6); filter: brightness(1.6); }
+.op-doors .lintel {
+  position: absolute; top: 0; left: 0; right: 0; height: 74px; z-index: 6;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 26px),
+    linear-gradient(#6A3D18, #3C220D);
+  border-bottom: 4px solid #C08A2E;
+  box-shadow: 0 6px 14px rgba(0,0,0,.5);
+  display: grid; place-items: center;
+  transition: transform 1.2s ease 1.4s;
+}
+.op-doors .plaque { font-family: var(--f-deva); font-size: 20px; color: #F2CF86; text-shadow: 0 1px 0 #3C220D; }
+.op-doors .bells { position: absolute; top: 70px; left: 0; right: 0; height: 80px; z-index: 7; pointer-events: none; transition: transform 1.2s ease 1.4s; }
+.op-doors .bell { position: absolute; top: 0; width: 26px; transform-origin: 13px 0; animation: swing 3s ease-in-out infinite; }
+.op-doors .bell:nth-child(1) { left: 14%; animation-delay: -.6s; }
+.op-doors .bell:nth-child(2) { left: calc(50% - 13px); animation-duration: 3.4s; }
+.op-doors .bell:nth-child(3) { right: 14%; animation-delay: -1.4s; }
+@keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.op-doors.is-open .bell { animation: ring .35s ease-in-out 6; }
+@keyframes ring { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+.op-doors.is-open .lintel, .op-doors.is-open .bells { transform: translateY(-160%); }
+.op-doors .doorway { position: absolute; top: 74px; bottom: 0; left: 10px; right: 10px; perspective: 1300px; z-index: 5; }
+.op-doors .leaf {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.25), transparent 12%, transparent 88%, rgba(0,0,0,.25)),
+    repeating-linear-gradient(91deg, #6B3E1C 0 3px, #5A3216 3px 7px, #74451F 7px 9px, #5E3518 9px 13px);
+  border: 3px solid #2E1A0A;
+  transition: transform 2.1s cubic-bezier(.6,0,.2,1) .15s;
+  backface-visibility: hidden;
+}
+.op-doors .leaf.l { left: 0; transform-origin: left center; border-right-width: 1.5px; }
+.op-doors .leaf.r { right: 0; transform-origin: right center; border-left-width: 1.5px; }
+.op-doors.is-open .leaf.l { transform: rotateY(-104deg); }
+.op-doors.is-open .leaf.r { transform: rotateY(104deg); }
+.op-doors .panel {
+  position: absolute; left: 13%; right: 13%;
+  border: 2px solid #C08A2E;
+  box-shadow: inset 0 0 0 4px rgba(0,0,0,.28), inset 0 0 0 6px rgba(192,138,46,.55), 0 2px 0 rgba(255,220,150,.12);
+  background:
+    radial-gradient(circle, #E6BC62 0 2.2px, #8A5A1E 2.6px, transparent 3.4px) 6px 6px / 22px 22px,
+    rgba(0,0,0,.14);
+}
+.op-doors .p1 { top: 5%; height: 44%; border-radius: 50% 50% 6px 6px / 20% 20% 6px 6px; display: grid; place-items: center; }
+.op-doors .p2 { top: 53%; height: 40%; border-radius: 6px; }
+.op-doors .nm {
+  font-family: "Marcellus", "Cinzel", serif; font-size: 23px; color: #F2CF86; letter-spacing: .04em;
+  background: rgba(40,22,8,.82); padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(242,207,134,.5);
+  text-shadow: 0 1px 2px #000; max-width: 92%; text-align: center; line-height: 1.15;
+}
+.op-doors .ring { position: absolute; top: 50%; width: 30px; height: 30px; margin-top: -15px; border: 4px solid #D7A84A; border-radius: 50%; box-shadow: 0 3px 5px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,240,200,.6); }
+.op-doors .ring::before { content: ""; position: absolute; left: 50%; top: -12px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F2D28A, #9A6A20); }
+.op-doors .l .ring { right: 8px; }
+.op-doors .r .ring { left: 8px; }
+.op-doors .date { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); text-align: center; z-index: 8; font-family: "Marcellus", serif; font-size: 12px; letter-spacing: .22em; color: #F2CF86; text-transform: uppercase; pointer-events: none; transition: opacity .4s ease; }
+.op-doors.is-open .date { opacity: 0; }
+.op-doors .cta { color: #F2CF86; text-shadow: 0 1px 3px #000; }
+
+/* =====================================================================
+   3. WAX-SEAL ENVELOPE  · elegant, modern  (re-colours with the palette)
+   ===================================================================== */
+.op-envelope { background: radial-gradient(circle at 50% 40%, var(--tint), color-mix(in srgb, var(--tint) 84%, var(--base)) 85%); }
+.op-envelope .sprig { position: absolute; width: 150px; color: var(--mid); opacity: .7; }
+.op-envelope .sprig.a { top: 6%; left: -20px; transform: rotate(18deg); }
+.op-envelope .sprig.b { bottom: 18%; right: -24px; transform: rotate(200deg); }
+.op-envelope .head { position: absolute; top: 14%; left: 0; right: 0; text-align: center; color: var(--ink); transition: opacity .5s ease; }
+.op-envelope .head p { margin: 0; font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+.op-envelope .head h2 { margin: 8px 0 0; font-family: "Great Vibes", cursive; font-weight: 400; font-size: 46px; line-height: 1; }
+.op-envelope.is-open .head { opacity: 0; }
+.op-envelope .env { position: absolute; left: 50%; top: 54%; width: 300px; height: 200px; margin: -100px 0 0 -150px; perspective: 900px; transition: transform 1.1s cubic-bezier(.5,0,.2,1), opacity .8s ease; }
+.op-envelope .back { position: absolute; inset: 0; border-radius: 6px; background: color-mix(in srgb, var(--tint) 80%, var(--metal)); box-shadow: 0 24px 40px rgba(40,30,20,.28); }
+.op-envelope .letter {
+  position: absolute; left: 14px; right: 14px; top: 10px; height: 182px; z-index: 1;
+  background: #FFFDF8; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  display: grid; place-items: center; text-align: center; color: var(--ink);
+  transition: transform 1.1s cubic-bezier(.2,.8,.2,1) .8s;
+}
+.op-envelope .letter .s { font-family: "Great Vibes", cursive; font-size: 34px; line-height: 1; }
+.op-envelope .letter small { display: block; margin-top: 8px; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--soft); }
+.op-envelope .front { position: absolute; inset: 0; z-index: 3; border-radius: 6px; background: linear-gradient(170deg, color-mix(in srgb, var(--tint) 86%, var(--metal)), color-mix(in srgb, var(--tint) 70%, var(--metal))); clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); }
+.op-envelope .front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(0,0,0,.06), transparent 40%); clip-path: polygon(0 100%, 50% 50%, 100% 100%); }
+.op-envelope .to { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 4; text-align: center; font-family: "Great Vibes", cursive; font-size: 22px; color: var(--soft); }
+.op-envelope .flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 5;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 78%, var(--metal)), color-mix(in srgb, var(--tint) 64%, var(--metal)));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: transform .9s ease .25s, z-index 0s .7s;
+}
+.op-envelope .seal {
+  position: absolute; left: 50%; top: 58%; z-index: 6; width: 62px; height: 62px; margin: -34px 0 0 -31px;
+  border-radius: 47% 53% 49% 51% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--seal) 70%, #fff), var(--seal) 60%, color-mix(in srgb, var(--seal) 70%, #000));
+  box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.35);
+  display: grid; place-items: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 20px; color: var(--goldl);
+  transition: transform .5s ease, opacity .5s ease;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.op-envelope .cta { color: var(--soft); }
+.op-envelope.is-open .seal { transform: scale(1.4); opacity: 0; animation: none; }
+.op-envelope.is-open .flap { transform: rotateX(180deg); z-index: 0; }
+.op-envelope.is-open .letter { transform: translateY(-118px); }
+.op-envelope.phase2 .env { transform: scale(2.6) translateY(30px); opacity: 0; }
+
+/* =====================================================================
+   4. LOTUS BLOOM  · soft, minimal  (re-colours with the palette)
+   ===================================================================== */
+.op-lotus { background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--tint) 90%, #fff) 0, var(--pale) 52%, color-mix(in srgb, var(--base) 34%, var(--tint)) 100%); }
+.op-lotus .rings { position: absolute; left: 50%; top: 44%; width: 420px; height: 420px; margin: -210px 0 0 -210px; color: var(--light); transition: transform 1.6s ease, opacity 1.6s ease; }
+.op-lotus .rings circle { fill: none; stroke: currentColor; stroke-width: .8; stroke-dasharray: 3 6; animation: rot 60s linear infinite; transform-origin: 210px 210px; }
+.op-lotus .rings circle:nth-child(2) { animation-direction: reverse; stroke-dasharray: 1 5; }
+@keyframes rot { to { transform: rotate(360deg); } }
+.op-lotus .lotus { position: absolute; left: 50%; top: 44%; width: 0; height: 0; transition: transform 1.2s ease, opacity 1.2s ease; }
+.op-lotus .pt {
+  position: absolute; left: -22px; bottom: 0; width: 44px; height: 118px;
+  border-radius: 50% 50% 50% 50% / 88% 88% 12% 12%;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, #fff 0%, color-mix(in srgb, var(--base) 22%, #fff) 45%, var(--light) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 2px 6px rgba(0,0,0,.12);
+  transform: rotate(calc(var(--a) * .1)) scale(.55, .8);
+  transition: transform 1.7s cubic-bezier(.3,1.25,.4,1) var(--d);
+}
+.op-lotus .pt.in { width: 36px; left: -18px; height: 92px; background: linear-gradient(to top, #fff, color-mix(in srgb, var(--base) 12%, #fff) 50%, color-mix(in srgb, var(--base) 55%, #fff)); }
+.op-lotus.is-open .pt { transform: rotate(var(--a)) scale(1); }
+.op-lotus .core {
+  position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--metal) 35%, #fff), var(--metal) 62%, color-mix(in srgb, var(--metal) 70%, #000));
+  box-shadow: 0 0 0 3px var(--tint), 0 0 24px color-mix(in srgb, var(--metal) 60%, transparent);
+  display: grid; place-items: center; font-family: "Italiana", serif; font-size: 24px; color: var(--ink); letter-spacing: .04em;
+}
+.op-lotus .head { position: absolute; left: 0; right: 0; top: 9%; text-align: center; color: var(--ink); transition: opacity .6s ease; }
+.op-lotus .head p { margin: 0; font-size: 11.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+.op-lotus .head h2 { margin: 10px 0 0; font-family: "Italiana", serif; font-weight: 400; font-size: 40px; letter-spacing: .06em; line-height: 1.05; }
+.op-lotus .foot { position: absolute; left: 0; right: 0; top: 70%; text-align: center; font-family: "Italiana", serif; font-size: 18px; letter-spacing: .2em; color: var(--ink); transition: opacity .6s ease; }
+.op-lotus .cta { color: var(--soft); }
+.op-lotus.is-open .head, .op-lotus.is-open .foot { opacity: 0; }
+.op-lotus.phase2 .lotus { transform: scale(5); opacity: 0; }
+.op-lotus.phase2 .rings { transform: scale(2.2); opacity: 0; }
+
+/* =====================================================================
+   5. MARIGOLD GATE  · festive, haldi & mehendi
+   ===================================================================== */
+.op-marigold { background: radial-gradient(circle at 50% 45%, #FFF3C4 0, #FFD368 35%, #F2A228 75%, #D9791A 100%); }
+.op-marigold .sun { position: absolute; left: 50%; top: 45%; width: 760px; height: 760px; margin: -380px 0 0 -380px; background: repeating-conic-gradient(rgba(255,255,255,.16) 0 6deg, transparent 6deg 15deg); border-radius: 50%; animation: rot 90s linear infinite; }
+.op-marigold .toran { position: absolute; top: 0; left: 0; width: 100%; z-index: 8; transition: transform 1s ease .8s; }
+.op-marigold.is-open .toran { transform: translateY(-110%); }
+.op-marigold .strings { position: absolute; inset: 0; z-index: 6; }
+.op-marigold .str {
+  position: absolute; top: 22px; width: 22px; transform-origin: 50% 0;
+  background:
+    linear-gradient(90deg, transparent 10px, rgba(120,60,0,.45) 10px 12px, transparent 12px),
+    radial-gradient(circle at 50% 50%, var(--c1) 0 4px, var(--c2) 5px 9px, rgba(0,0,0,.08) 10px, transparent 10.5px) 0 0 / 22px 21px repeat-y;
+  animation: sway var(--sd) ease-in-out infinite alternate;
+  transition: transform 1.3s cubic-bezier(.6,0,.25,1) var(--dl), opacity 1.3s ease var(--dl);
+}
+.op-marigold .str::after { content: ""; position: absolute; left: 3px; bottom: -14px; width: 16px; height: 16px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #3F7A2A; }
+@keyframes sway { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
+.op-marigold.is-open .str { transform: translateX(var(--tx)) rotate(var(--rz)); opacity: 0; }
+.op-marigold .badge {
+  position: absolute; left: 50%; top: 45%; z-index: 7; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%;
+  background:
+    radial-gradient(circle, #FFFBF0 0 98px, transparent 99px),
+    repeating-conic-gradient(#EE8E12 0 10deg, #F6C53B 10deg 20deg);
+  box-shadow: 0 0 0 6px #FFFBF0, 0 14px 30px rgba(140,60,0,.35);
+  display: grid; place-items: center; text-align: center; color: #7A3A06;
+  transition: transform .9s ease, opacity .9s ease;
+}
+.op-marigold .badge .inv { margin: 0; font-family: var(--f-deva); font-size: 14px; color: #C66A05; }
+.op-marigold .badge h2 { margin: 6px 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 30px; line-height: 1.02; }
+.op-marigold .badge h2 i { display: block; font-size: 18px; color: #C66A05; }
+.op-marigold .badge small { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; }
+.op-marigold .cta { color: #6B2F02; font-weight: 600; }
+.op-marigold.is-open .badge { transform: scale(1.4); opacity: 0; }
+
+/* =====================================================================
+   6. TORII & FUJI  · Japan, dawn and sakura (walk through the gate)
+   ===================================================================== */
+.op-fuji { background: #FBDDD0; }
+.op-fuji .scene { position: absolute; inset: 0; transform-origin: 50% 54%; transition: transform 2.6s cubic-bezier(.55,0,.75,.35), opacity 1s ease 1.9s; }
+.op-fuji .scene > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.op-fuji .mist.m1 { animation: drift 14s ease-in-out infinite alternate; }
+.op-fuji .mist.m2 { animation: drift 18s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+.op-fuji .branch { position: absolute; top: 0; left: 0; width: 64%; pointer-events: none; }
+.op-fuji .sk { position: absolute; top: -20px; width: 11px; height: 9px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #FBD0DB, #F29DB4); opacity: .92; animation: fall var(--t) linear var(--d) infinite; }
+@keyframes fall { from { transform: translate(0, -30px) rotate(0); } to { transform: translate(var(--x), 920px) rotate(540deg); } }
+.op-fuji.is-open .scene { transform: scale(4.2); opacity: 0; }
+.op-fuji .cta { color: #7A2F36; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+
+
+/* =====================================================================
+   7. ORANGE CITY  · Nagpur at dusk (peel the orange)
+   ===================================================================== */
+.op-nagpur { background: #D9481F; }
+.op-nagpur .ng { position: absolute; inset: 0; width: 100%; height: 100%; }
+.op-nagpur .fr { animation: bob 3.4s ease-in-out var(--b) infinite alternate; }
+@keyframes bob { to { transform: translateY(3px); } }
+.op-nagpur .place { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 66px); margin: 0; text-align: center; font-family: "Cinzel", serif; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: #6B2A0E; }
+.op-nagpur .place .deva { display: block; font-size: 16px; letter-spacing: 0; text-transform: none; margin-bottom: 8px; }
+.op-nagpur .orange { position: absolute; left: 50%; top: 70%; width: 230px; height: 230px; margin: -115px 0 0 -115px; animation: bobo 4s ease-in-out infinite alternate; }
+@keyframes bobo { to { transform: translateY(-6px); } }
+.op-nagpur .orange::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -16px; height: 22px; border-radius: 50%; background: rgba(60,20,0,.4); filter: blur(8px); }
+.op-nagpur .w {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(120,45,0,.18) 0 1px, transparent 1.7px) 0 0 / 11px 11px,
+    radial-gradient(circle at 36% 30%, #FFB547, #F58A1F 48%, #D96A0B 84%);
+  transition: transform 1.3s cubic-bezier(.5,0,.25,1) var(--dl), opacity .9s ease calc(var(--dl) + .5s);
+}
+.op-nagpur .lines { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .3s ease; }
+.op-nagpur .lines line { stroke: rgba(255,240,200,.38); stroke-width: .6; }
+.op-nagpur .leaf { position: absolute; left: 50%; top: -30px; width: 70px; margin-left: -35px; transition: opacity .4s ease, transform .8s ease; }
+.op-nagpur .on { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #FFF8EA; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1.05; text-shadow: 0 2px 6px rgba(120,45,0,.55); transition: opacity .4s ease; }
+.op-nagpur .on i { display: block; font-size: 22px; opacity: .9; }
+.op-nagpur .cta { color: #FFF3CF; text-shadow: 0 1px 3px rgba(80,20,0,.7); }
+.op-nagpur.is-open .w { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(.5); opacity: 0; }
+.op-nagpur.is-open .lines, .op-nagpur.is-open .on { opacity: 0; }
+.op-nagpur.is-open .leaf { opacity: 0; transform: translateY(-40px) rotate(30deg); }
+.op-nagpur .ngsun { transition: transform 2.4s ease; }
+.op-nagpur.is-open .ngsun { transform: translateY(-40px); }
+
+/* =====================================================================
+   8. GWALIOR FORT  · sandstone, blue-yellow tiles and jaali screens
+   ===================================================================== */
+.op-gwalior { background: #2B2150; }
+.op-gwalior .gw { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 2.8s ease; }
+.op-gwalior .gwsun { transition: transform 2.6s ease .3s; }
+.op-gwalior.is-open .gwsun { transform: translateY(-80px); }
+.op-gwalior.is-open .gw { transform: scale(1.06); }
+.op-gwalior .jaali { position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 4; background: #8E552F; transition: transform 1.9s cubic-bezier(.65,0,.2,1) .3s; }
+.op-gwalior .jaali.l { left: 0; border-right: 3px solid #6F3E1E; }
+.op-gwalior .jaali.r { right: 0; border-left: 3px solid #6F3E1E; }
+.op-gwalior .jaali .lat {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #D9A066, #B97A45 60%, #9A6236);
+  -webkit-mask: radial-gradient(circle, transparent 0 3.4px, #000 4px) 0 0 / 15px 15px;
+  mask: radial-gradient(circle, transparent 0 3.4px, #000 4px) 0 0 / 15px 15px;
+}
+.op-gwalior .jaali::before, .op-gwalior .jaali::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 40px; z-index: 2;
+  background: repeating-linear-gradient(90deg, #1FA3A3 0 14px, #F2C230 14px 28px, #2D5BA8 28px 42px);
+}
+.op-gwalior .jaali::before { top: 0; border-bottom: 4px solid #8E552F; }
+.op-gwalior .jaali::after { bottom: 0; border-top: 4px solid #8E552F; }
+.op-gwalior .place { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 62px); z-index: 6; margin: 0; text-align: center; font-family: "Cinzel", serif; font-size: 12.5px; letter-spacing: .24em; text-transform: uppercase; color: #FBE9C4; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.op-gwalior .medal {
+  position: absolute; left: 50%; top: 46%; z-index: 6; width: 214px; height: 214px; margin: -107px 0 0 -107px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #F6DFB4, #D9A066);
+  border: 6px solid #E1A63F; box-shadow: 0 0 0 3px #7A4524, 0 10px 30px rgba(0,0,0,.45);
+  display: grid; place-content: center; text-align: center; color: #4A2410;
+  transition: opacity .6s ease, transform .9s ease; animation: breathe 3s ease-in-out infinite;
+}
+.op-gwalior .medal::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px dashed rgba(122,69,36,.6); }
+.op-gwalior .medal .inv { margin: 0; font-size: 14px; color: #7A4524; }
+.op-gwalior .medal .names { margin: 6px 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1.02; }
+.op-gwalior .medal .names i { display: block; font-size: 20px; color: #1F8A8A; }
+.op-gwalior .medal .dt { margin: 0; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; }
+.op-gwalior .cta { color: #FBE9C4; z-index: 6; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.op-gwalior.is-open .jaali.l { transform: translateX(-103%); }
+.op-gwalior.is-open .jaali.r { transform: translateX(103%); }
+.op-gwalior.is-open .medal { opacity: 0; transform: scale(1.3); animation: none; }
+.op-gwalior.is-open .place { opacity: 0; transition: opacity .6s ease; }
+
+
+.cta { bottom: calc(env(safe-area-inset-bottom, 0px) + 150px) !important; }
+.reveal { padding-bottom: 190px !important; }
+.picker { padding-top: 6px; }
+.picker .pal { display: flex; align-items: center; gap: 9px; padding: 2px 4px 6px; overflow-x: auto; scrollbar-width: none; }
+.picker .pal::-webkit-scrollbar { display: none; }
+.picker .pal .lbl { flex: none; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--chip-ink); opacity: .85; margin-right: 2px; min-width: 88px; }
+.picker .pal button { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); backdrop-filter: none; }
+.picker .pal button.auto { width: auto; border-radius: 999px; padding: 0 10px; font-size: 11.5px; height: 28px; background: var(--chip); }
+.picker .pal button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--chip-on); }
+.picker .pal button.auto[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+
+<div class="col" id="col">
+  <div id="stage"></div>
+  <nav class="picker" aria-label="Opening themes and colours"><div class="pal" id="pal" role="group" aria-label="Colour palette"></div><div class="row" id="picker"></div></nav>
+</div>
+
+<script>
+/* EDIT HERE: couple details used by every opening */
+const COUPLE = { a: "Sopan", b: "Vaishnavi", mono: "SV", date: "2 March 2027", city: "Nagpur", deva: "॥ श्री गणेशाय नमः ॥" };
+
+/* =====================================================================
+   EDIT HERE: COLOUR PALETTES
+   Three colours each: base (main colour), tint (paper), metal (trim).
+   Optional: ink (text colour), seal (wax-seal colour). Add a line to add a palette.
+   ===================================================================== */
+const PALETTES = {
+  wine:      { name: "Wine",          base: "#7A1729", tint: "#FCF6EA", metal: "#A97C2F" },
+  forest:    { name: "Forest Green",  base: "#1F5A3C", tint: "#F4F7EF", metal: "#B08D3E" },
+  pastel:    { name: "Pastel Green",  base: "#8DB596", tint: "#F5FAF2", metal: "#B08D5A", ink: "#2F4A37" },
+  mint:      { name: "Mint",          base: "#4FB59A", tint: "#F0FBF6", metal: "#C98F7B", ink: "#1F4E43" },
+  violet:    { name: "Violet",        base: "#6A3FA0", tint: "#F7F2FC", metal: "#BFA05E" },
+  rose:      { name: "Rose Pink",     base: "#D56E8B", tint: "#FFF6F8", metal: "#B9785F", ink: "#7A3B4E" },
+  navy:      { name: "Midnight Navy", base: "#1F3A6B", tint: "#F5F7FB", metal: "#C9A24D" },
+  teal:      { name: "Peacock Teal",  base: "#1F7A7A", tint: "#F1F9F8", metal: "#C9A24D" },
+  champagne: { name: "Champagne",     base: "#A98C5E", tint: "#FBF7EE", metal: "#8A6A2F", ink: "#4A3A1E" },
+  sage:      { name: "Sage", hidden: true, base: "#6B7F5E", tint: "#F3EEE6", metal: "#B08A3E", ink: "#2F3A33", seal: "#6E1423" },
+};
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s);
+
+/* Each opening: name, vibe, the page theme it opens onto, its markup, and its timings (ms). */
+const OPENINGS = {
+  curtains: {
+    name: "Royal Curtains", vibe: "Traditional · grand",
+    native: "wine", page: { font: '"Cormorant Garamond", serif', size: "52px" },
+    phase2: null, done: 1900,
+    html: () => `
+      <div class="curtain l"></div><div class="curtain r"></div>
+      <div class="valance"><svg viewBox="0 0 480 96" preserveAspectRatio="none"><path d="M0 0H480V54Q440 92 400 54Q360 92 320 54Q280 92 240 54Q200 92 160 54Q120 92 80 54Q40 92 0 54Z" style="fill:var(--deep)"/><path d="M0 54Q40 92 80 54Q120 92 160 54Q200 92 240 54Q280 92 320 54Q360 92 400 54Q440 92 480 54" fill="none" style="stroke:var(--goldl)" stroke-width="3"/></svg></div>
+      <div class="stage">
+        <svg viewBox="0 0 300 420" preserveAspectRatio="none" fill="none" stroke="currentColor"><path d="M14 418V160Q14 112 54 88Q100 62 122 34Q138 14 150 4Q162 14 178 34Q200 62 246 88Q286 112 286 160V418" stroke-width="1.4"/><path d="M24 418V164Q24 120 60 98Q104 72 126 44Q140 26 150 17Q160 26 174 44Q196 72 240 98Q276 120 276 164V418" stroke-width=".8" opacity=".7"/></svg>
+        <p class="inv">${COUPLE.deva}</p>
+        <p class="sv">Shubh Vivah</p>
+        <p class="names">${COUPLE.a}<i>&amp;</i>${COUPLE.b}</p>
+        <div class="seal">${COUPLE.mono}</div>
+      </div>
+      <p class="cta">Tap the seal to open</p>`,
+  },
+
+  doors: {
+    name: "Temple Doors", vibe: "Heritage · sacred",
+    page: { bg: "radial-gradient(circle at 50% 35%, #FFF6E2, #F6E2BE)", ink: "#5A2E0E", accent: "#B07A22", font: '"Marcellus", serif', size: "44px" },
+    phase2: null, done: 2700,
+    html: () => {
+      const bell = `<svg class="bell" viewBox="0 0 26 64"><path d="M13 0V30" stroke="#8A5A1E" stroke-width="1.5"/><path d="M3 56C3 40 7 30 13 30S23 40 23 56Z" fill="url(#brass)"/><ellipse cx="13" cy="56" rx="11" ry="3" fill="#8A5A1E"/><circle cx="13" cy="60" r="3" fill="#C08A2E"/></svg>`;
+      return `
+      <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8A5A1E"/><stop offset=".45" stop-color="#F2D28A"/><stop offset="1" stop-color="#9A6A20"/></linearGradient></defs></svg>
+      <div class="glow"></div>
+      <svg class="diya" viewBox="0 0 90 70"><path class="flame" d="M45 6C52 18 54 26 45 34C36 26 38 18 45 6Z" fill="#FFE08A"/><path d="M8 40H82C78 58 62 66 45 66S12 58 8 40Z" fill="#B4532A"/><path d="M8 40H82" stroke="#E9A04A" stroke-width="3"/></svg>
+      <div class="lintel"><span class="plaque">॥ शुभ विवाह ॥</span></div>
+      <div class="bells">${bell}${bell}${bell}</div>
+      <div class="doorway">
+        <div class="leaf l"><div class="panel p1"><span class="nm">${COUPLE.a}</span></div><div class="panel p2"></div><span class="ring"></span></div>
+        <div class="leaf r"><div class="panel p1"><span class="nm">${COUPLE.b}</span></div><div class="panel p2"></div><span class="ring"></span></div>
+      </div>
+      <p class="date">${COUPLE.date}</p>
+      <p class="cta">Tap the doors to open</p>`;
+    },
+  },
+
+  envelope: {
+    name: "Wax-Seal Envelope", vibe: "Elegant · modern",
+    native: "sage", page: { font: '"Great Vibes", cursive', size: "58px" },
+    phase2: 1900, done: 2600,
+    html: () => {
+      const sprig = `<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 140C50 100 80 60 140 10"/>${[20, 40, 60, 80, 100].map((t, i) => { const x = 10 + t * 1.2, y = 140 - t * 1.25; return `<path d="M${x} ${y}c${i % 2 ? 14 : -4} ${i % 2 ? 2 : -16} ${i % 2 ? 22 : 8} ${i % 2 ? -10 : -24} ${i % 2 ? 26 : 16} ${i % 2 ? -18 : -28}" /><path d="M${x} ${y}c${i % 2 ? -2 : 16} ${i % 2 ? -16 : 2} ${i % 2 ? -14 : 24} ${i % 2 ? -20 : -6} ${i % 2 ? -12 : 30} ${i % 2 ? -30 : -14}"/>`; }).join("")}</svg>`;
+      return `
+      <div class="sprig a">${sprig}</div><div class="sprig b">${sprig}</div>
+      <div class="head"><p>You are invited</p><h2>${COUPLE.a} &amp; ${COUPLE.b}</h2></div>
+      <div class="env">
+        <div class="back"></div>
+        <div class="letter"><div><div class="s">Save the date</div><small>${COUPLE.date}</small></div></div>
+        <div class="front"></div>
+        <div class="to">for you &amp; family</div>
+        <div class="flap"></div>
+        <div class="seal">${COUPLE.mono}</div>
+      </div>
+      <p class="cta">Tap the seal to open</p>`;
+    },
+  },
+
+  lotus: {
+    name: "Lotus Bloom", vibe: "Soft · minimal",
+    native: "rose", page: { font: '"Italiana", serif', size: "46px" },
+    phase2: 1900, done: 2600,
+    html: () => {
+      let petals = "";
+      for (let i = 0; i < 12; i++) petals += `<div class="pt" style="--a:${i * 30}deg;--d:${(i % 6) * 40}ms"></div>`;
+      for (let i = 0; i < 8; i++) petals += `<div class="pt in" style="--a:${i * 45 + 22.5}deg;--d:${250 + i * 40}ms"></div>`;
+      return `
+      <svg class="rings" viewBox="0 0 420 420"><circle cx="210" cy="210" r="200"/><circle cx="210" cy="210" r="170"/><circle cx="210" cy="210" r="140"/></svg>
+      <div class="head"><p>Together with their families</p><h2>${COUPLE.a}<br>&amp; ${COUPLE.b}</h2></div>
+      <div class="lotus">${petals}<div class="core">${COUPLE.mono}</div></div>
+      <p class="foot">${COUPLE.date.toUpperCase()}</p>
+      <p class="cta">Tap the lotus to open</p>`;
+    },
+  },
+
+  marigold: {
+    name: "Marigold Gate", vibe: "Festive · haldi & mehendi",
+    page: { bg: "radial-gradient(circle at 50% 40%, #FFFBEA, #FFE9A8)", ink: "#7A3A06", accent: "#C66A05", font: '"Cormorant Garamond", serif', size: "50px" },
+    phase2: null, done: 2100,
+    html: () => {
+      const n = 19, strings = [];
+      for (let i = 0; i < n; i++) {
+        const x = (i + 0.5) / n * 100, fromMid = (i - (n - 1) / 2);
+        const len = 72 + Math.round(Math.abs(Math.sin(i * 1.7)) * 22);
+        const yellow = i % 3 === 1;
+        strings.push(`<div class="str" style="left:calc(${x}% - 11px);height:${len}%;--c1:${yellow ? "#FFE27A" : "#F6B733"};--c2:${yellow ? "#F6C53B" : "#E8800C"};--sd:${(2.4 + (i % 4) * 0.4).toFixed(1)}s;--dl:${Math.round(Math.abs(fromMid) * 45)}ms;--tx:${fromMid < 0 ? -1 : 1}${Math.round(140 + (n / 2 - Math.abs(fromMid)) * 18)}px;--rz:${fromMid < 0 ? 10 : -10}deg"></div>`);
+      }
+      let toran = '<path d="M0 6Q240 26 480 6" fill="none" stroke="#7A3A06" stroke-width="2.2"/>';
+      for (let i = 0; i < 12; i++) {
+        const x = 20 + i * 40, y = 6 + 10 * (1 - Math.pow((x - 240) / 240, 2));
+        toran += `<g transform="translate(${x} ${y})"><path d="M0 0C9 8 9 26 0 40C-9 26-9 8 0 0Z" fill="${i % 2 ? "#3F7A2A" : "#5C9A3A"}"/><path d="M0 3V37" stroke="#A9C77E" stroke-width=".8"/></g>`;
+      }
+      return `
+      <div class="sun"></div>
+      <div class="strings">${strings.join("")}</div>
+      <svg class="toran" viewBox="0 0 480 56">${toran}</svg>
+      <div class="badge"><div><p class="inv">${COUPLE.deva}</p><h2>${COUPLE.a}<i>&amp;</i>${COUPLE.b}</h2><small>${COUPLE.date}</small></div></div>
+      <p class="cta">Tap to part the marigolds</p>`;
+    },
+  },
+
+  /* ---------------- place-themed openings (fixed artwork; the palette re-colours the page they open onto) ---------------- */
+
+  fuji: {
+    name: "Torii & Fuji", vibe: "Japan · dawn & sakura",
+    page: { bg: "radial-gradient(circle at 50% 30%, #FFF8F2, #FBE0D8)", ink: "#4A1F27", accent: "#C8382E", font: '"Cormorant Garamond", serif', size: "52px" },
+    phase2: null, done: 2900,
+    html: () => {
+      // marigold toran strung under the torii's lower beam: Japan meets India
+      let toran = "";
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10, x = (1 - t) ** 2 * 124 + 2 * (1 - t) * t * 195 + t * t * 266, y = (1 - t) ** 2 * 452 + 2 * (1 - t) * t * 500 + t * t * 452;
+        toran += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.6" fill="${i % 2 ? "#F6B733" : "#EE8E12"}" stroke="#C66A05" stroke-width=".8"/>`;
+      }
+      const petals = Array.from({ length: 18 }, (_, i) =>
+        `<i class="sk" style="left:${(i * 37 + 11) % 100}%;--d:${((i * 0.7) % 6).toFixed(1)}s;--t:${7 + (i % 5)}s;--x:${(i % 2 ? 1 : -1) * (20 + (i % 4) * 14)}px"></i>`).join("");
+      const blossoms = [[20, 22], [52, 34], [84, 30], [118, 20], [150, 8], [186, 0], [70, 52], [104, 44], [38, 62], [136, 36], [168, 24]]
+        .map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r="8" fill="#F9C3D0"/><circle cx="-4" cy="-3" r="5" fill="#FDDCE5"/><circle r="2.2" fill="#E8728F"/></g>`).join("");
+      return `
+      <div class="scene">
+        <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="fjSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B5B3"/><stop offset=".45" stop-color="#FBDDD0"/><stop offset=".75" stop-color="#FFF3E4"/></linearGradient>
+            <linearGradient id="fjMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8191BA"/><stop offset="1" stop-color="#5C6B97"/></linearGradient>
+            <linearGradient id="fjLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EEF2"/><stop offset="1" stop-color="#B7CCD9"/></linearGradient>
+            <radialGradient id="fjGlow"><stop offset="0" stop-color="#F6908C" stop-opacity=".85"/><stop offset="1" stop-color="#F6908C" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="390" height="844" fill="url(#fjSky)"/>
+          <circle cx="195" cy="200" r="150" fill="url(#fjGlow)"/>
+          <circle cx="195" cy="196" r="44" fill="#E9453D" opacity=".88"/>
+          <path d="M-80 600C40 560 130 370 168 266Q195 240 222 266C260 370 350 560 470 600Z" fill="url(#fjMtn)"/>
+          <path d="M168 266Q195 240 222 266L234 306L219 294L207 326L195 296L183 328L171 294L156 306Z" fill="#fff" opacity=".96"/>
+          <ellipse class="mist m1" cx="110" cy="528" rx="210" ry="24" fill="#fff" opacity=".55"/>
+          <ellipse class="mist m2" cx="300" cy="578" rx="190" ry="20" fill="#fff" opacity=".5"/>
+          <rect y="590" width="390" height="254" fill="url(#fjLake)"/>
+          <path d="M30 640h96M220 662h130M80 704h70M250 730h90M40 770h120" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+          <rect x="94" y="770" width="34" height="74" fill="#D63A2E" opacity=".22"/><rect x="262" y="770" width="34" height="74" fill="#D63A2E" opacity=".22"/>
+          <!-- torii gate -->
+          <path d="M94 380L124 380L128 770L90 770Z" fill="#D63A2E"/><path d="M266 380L296 380L300 770L262 770Z" fill="#D63A2E"/>
+          <rect x="88" y="728" width="42" height="42" fill="#23191A"/><rect x="260" y="728" width="42" height="42" fill="#23191A"/>
+          <rect x="78" y="428" width="234" height="20" fill="#D63A2E"/>
+          <path d="M44 346Q195 390 346 346L344 366Q195 410 46 366Z" fill="#D63A2E"/>
+          <path d="M24 322Q195 366 366 322L360 346Q195 390 30 346Z" fill="#23191A"/>
+          <rect x="178" y="394" width="34" height="24" fill="#23191A" stroke="#C9A24D" stroke-width="1"/>
+          <text x="195" y="412" text-anchor="middle" font-size="15" fill="#E2C27C" font-family="'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif">寿</text>
+          ${toran}
+          <path d="M124 452Q195 500 266 452" fill="none" stroke="#8A5A1E" stroke-width="1.2"/>
+          <!-- name card -->
+          <rect x="133" y="492" width="124" height="102" rx="2" fill="#FFF6E8" stroke="#D63A2E" stroke-width="1.5"/>
+          <text x="195" y="526" text-anchor="middle" font-size="26" font-style="italic" fill="#4A1F27" font-family="'Cormorant Garamond',serif">${COUPLE.a}</text>
+          <text x="195" y="548" text-anchor="middle" font-size="16" fill="#C8382E" font-family="'Cormorant Garamond',serif">&amp;</text>
+          <text x="195" y="568" text-anchor="middle" font-size="22" font-style="italic" fill="#4A1F27" font-family="'Cormorant Garamond',serif">${COUPLE.b}</text>
+          <rect x="231" y="574" width="20" height="16" fill="#D63A2E"/><text x="241" y="586" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="serif">${COUPLE.mono}</text>
+        </svg>
+        <svg class="branch" viewBox="0 0 220 120" aria-hidden="true">
+          <path d="M-6 16Q60 40 112 24Q152 10 196 -6" fill="none" stroke="#5B3A2E" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 36Q70 56 56 72M118 22Q130 40 120 56" fill="none" stroke="#5B3A2E" stroke-width="3" stroke-linecap="round"/>
+          ${blossoms}
+        </svg>
+        ${petals}
+      </div>
+      <p class="cta">Tap to walk through the gate</p>`;
+    },
+  },
+
+  nagpur: {
+    name: "Orange City", vibe: "Nagpur · Deekshabhoomi dusk",
+    page: { bg: "radial-gradient(circle at 50% 30%, #FFF6E6, #FFD9A8)", ink: "#6B2A0E", accent: "#D9611A", font: '"Cormorant Garamond", serif', size: "52px" },
+    phase2: null, done: 2400,
+    html: () => {
+      const wedges = Array.from({ length: 8 }, (_, i) => {
+        const a0 = i * 45 - 90, mid = (a0 + 22.5) * Math.PI / 180;
+        const pts = ["50% 50%"].concat(Array.from({ length: 5 }, (_, k) => { const a = (a0 + 45 * k / 4) * Math.PI / 180; return `${(50 + 80 * Math.cos(a)).toFixed(1)}% ${(50 + 80 * Math.sin(a)).toFixed(1)}%`; }));
+        return `<i class="w" style="clip-path:polygon(${pts.join(",")});--tx:${(Math.cos(mid) * 330).toFixed(0)}px;--ty:${(Math.sin(mid) * 330).toFixed(0)}px;--r:${(i % 2 ? 1 : -1) * (35 + i * 6)}deg;--dl:${i * 55}ms"></i>`;
+      }).join("");
+      const lines = Array.from({ length: 8 }, (_, i) => { const a = (i * 45 - 90) * Math.PI / 180; return `<line x1="50" y1="50" x2="${(50 + 50 * Math.cos(a)).toFixed(1)}" y2="${(50 + 50 * Math.sin(a)).toFixed(1)}"/>`; }).join("");
+      const fruit = [[30, 668], [78, 700], [120, 676], [150, 726], [58, 748], [352, 662], [306, 700], [262, 680], [236, 730], [330, 746], [20, 780], [372, 790]]
+        .map(([x, y], i) => `<g class="fr" style="--b:${(i % 4) * .4}s"><circle cx="${x}" cy="${y}" r="10" fill="#F58A1F"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#FFC27A" opacity=".8"/></g>`).join("");
+      const streaks = [[96, 505, 70], [212, 512, 90], [120, 524, 120], [232, 534, 60], [150, 548, 90], [84, 560, 50], [240, 566, 80]]
+        .map(([x, y, w]) => `<path d="M${x} ${y}h${w}" stroke="#FFD28A" stroke-width="2" stroke-linecap="round" opacity=".5"/>`).join("");
+      return `
+      <svg class="ng" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="ngSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD6A0"/><stop offset=".3" stop-color="#FFA650"/><stop offset=".55" stop-color="#F26F2A"/><stop offset=".72" stop-color="#D9481F"/></linearGradient>
+          <linearGradient id="ngWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F58A3C"/><stop offset="1" stop-color="#C23D1A"/></linearGradient>
+        </defs>
+        <rect width="390" height="844" fill="url(#ngSky)"/>
+        <circle class="ngsun" cx="195" cy="372" r="130" fill="#FFE5A8" opacity=".35"/>
+        <circle class="ngsun" cx="195" cy="372" r="80" fill="#FFF3CF" opacity=".95"/>
+        <path d="M0 478Q70 440 140 468T270 456T390 478V560H0Z" fill="#B8431D" opacity=".5"/>
+        <!-- Deekshabhoomi-style stupa -->
+        <rect x="64" y="440" width="262" height="9" fill="#F2D3AA"/>
+        <rect x="70" y="448" width="250" height="40" fill="#FFF0DA"/>
+        <path d="M78 440Q78 412 94 412Q110 412 110 440Z" fill="#FFF6E6"/><rect x="92.5" y="400" width="3" height="12" fill="#F2D3AA"/>
+        <path d="M280 440Q280 412 296 412Q312 412 312 440Z" fill="#FFF6E6"/><rect x="294.5" y="400" width="3" height="12" fill="#F2D3AA"/>
+        <path d="M100 440Q100 330 195 330Q290 330 290 440Z" fill="#FFF6E6"/>
+        <path d="M195 330Q290 330 290 440H195Z" fill="#E9A872" opacity=".35"/>
+        <rect x="181" y="316" width="28" height="14" fill="#F2D3AA"/><rect x="193" y="288" width="4" height="28" fill="#F2D3AA"/>
+        <ellipse cx="195" cy="296" rx="8" ry="2.5" fill="#F2D3AA"/><ellipse cx="195" cy="304" rx="11" ry="3" fill="#F2D3AA"/><circle cx="195" cy="285" r="3.2" fill="#E1A63F"/>
+        <path d="M168 488V458Q195 428 222 458V488Z" fill="#8A3A1C"/><path d="M178 488V463Q195 441 212 463V488Z" fill="#3A1A10"/>
+        <path d="M66 488H324V494H62Z" fill="#F2D3AA"/>
+        <!-- Futala lake -->
+        <rect y="494" width="390" height="100" fill="url(#ngWater)"/>${streaks}
+        <path d="M168 494h54l-6 30h-42z" fill="#FFF0DA" opacity=".22"/>
+        <!-- orange grove -->
+        <path d="M0 630Q90 596 190 622T390 606V844H0Z" fill="#1E4A2B"/>
+        <circle cx="34" cy="700" r="50" fill="#2A6B3A"/><circle cx="100" cy="724" r="56" fill="#245E33"/><circle cx="156" cy="712" r="40" fill="#2A6B3A"/>
+        <circle cx="356" cy="690" r="52" fill="#2A6B3A"/><circle cx="296" cy="722" r="56" fill="#245E33"/><circle cx="242" cy="714" r="40" fill="#2A6B3A"/>
+        <rect y="790" width="390" height="54" fill="#163820"/>
+        ${fruit}
+      </svg>
+      <p class="place"><span class="deva">॥ श्री गणेशाय नमः ॥</span>Nagpur · Orange City</p>
+      <div class="orange">
+        ${wedges}
+        <svg class="lines" viewBox="0 0 100 100">${lines}</svg>
+        <svg class="leaf" viewBox="0 0 80 50"><path d="M40 48V30" stroke="#5B3A1E" stroke-width="3" stroke-linecap="round"/><path d="M40 32C28 30 14 20 6 6C22 6 36 14 40 32Z" fill="#4B9A3F"/><path d="M40 32C52 30 66 20 74 6C58 6 44 14 40 32Z" fill="#3F8A3A"/></svg>
+        <div class="on"><span>${COUPLE.a}</span><i>&amp;</i><span>${COUPLE.b}</span></div>
+      </div>
+      <p class="cta">Tap the orange to peel it</p>`;
+    },
+  },
+
+  gwalior: {
+    name: "Gwalior Fort", vibe: "Sandstone, tiles & jaali",
+    page: { bg: "radial-gradient(circle at 50% 30%, #FFF4E0, #F2D3A4)", ink: "#3F2210", accent: "#1F8A8A", font: '"Cormorant Garamond", serif', size: "52px" },
+    phase2: null, done: 2500,
+    html: () => {
+      const towers = [[52, 40, 404], [122, 40, 424], [195, 58, 364], [268, 40, 424], [338, 40, 404]];
+      const tw = towers.map(([cx, w, top]) => `
+        <rect x="${cx - w / 2}" y="${top}" width="${w}" height="${642 - top}" fill="url(#gwSand)"/>
+        <rect x="${cx - w / 2}" y="${top + 38}" width="${w}" height="12" fill="url(#gwTile)"/>
+        <path d="M${cx - w / 2 - 3} ${top}Q${cx} ${top - w * 0.95} ${cx + w / 2 + 3} ${top}Z" fill="#E1A63F"/>
+        <path d="M${cx} ${top - w * 0.46}V${top - w * 0.46 - 12}" stroke="#C48A1E" stroke-width="2"/><circle cx="${cx}" cy="${top - w * 0.46 - 13}" r="2.6" fill="#C48A1E"/>
+        <path d="M${cx - 7} ${top + 84}V${top + 68}Q${cx} ${top + 54} ${cx + 7} ${top + 68}V${top + 84}Z" fill="#5A2F1D"/>`).join("");
+      let battle = "", wins = "";
+      for (let x = 38; x < 350; x += 16) battle += `<rect x="${x}" y="458" width="9" height="13" fill="#CF9459"/>`;
+      for (let x = 78; x < 320; x += 38) if (Math.abs(x - 195) > 40) wins += `<path d="M${x} 586V568Q${x + 7} 552 ${x + 14} 568V586Z" fill="#5A2F1D"/>`;
+      return `
+      <svg class="gw" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="gwSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2150"/><stop offset=".38" stop-color="#7E4478"/><stop offset=".58" stop-color="#E27C5E"/><stop offset=".76" stop-color="#FFC46B"/></linearGradient>
+          <linearGradient id="gwSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3AE72"/><stop offset="1" stop-color="#B97A45"/></linearGradient>
+          <pattern id="gwTile" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#1FA3A3"/><rect x="12" width="12" height="12" fill="#2D5BA8"/><path d="M6 1L11 6L6 11L1 6Z" fill="#F2C230"/><path d="M18 1L23 6L18 11L13 6Z" fill="#F2C230"/></pattern>
+        </defs>
+        <rect width="390" height="844" fill="url(#gwSky)"/>
+        <circle class="gwsun" cx="195" cy="470" r="130" fill="#FFD27A" opacity=".3"/>
+        <circle class="gwsun" cx="195" cy="470" r="62" fill="#FFE9A8"/>
+        <path d="M0 520Q100 488 200 504T390 498V650H0Z" fill="#6B3A28"/>
+        <rect x="34" y="470" width="322" height="172" fill="url(#gwSand)"/>
+        <rect x="34" y="500" width="322" height="12" fill="url(#gwTile)"/><rect x="34" y="598" width="322" height="12" fill="url(#gwTile)"/>
+        ${battle}${wins}${tw}
+        <path d="M172 642V592Q195 558 218 592V642Z" fill="#3A1D10"/>
+        <path d="M0 640Q50 612 120 628T260 622T390 636V844H0Z" fill="#5A2F1D"/>
+        <path d="M0 700Q80 676 170 694T390 686V844H0Z" fill="#3E2013"/>
+        <path d="M30 720h330M10 748h370M0 780h390" stroke="#2A150B" stroke-width="2" opacity=".5"/>
+      </svg>
+      <div class="jaali l"><div class="lat"></div></div>
+      <div class="jaali r"><div class="lat"></div></div>
+      <p class="place">Gwalior Fort · Madhya Pradesh</p>
+      <div class="medal">
+        <p class="inv deva">॥ श्री गणेशाय नमः ॥</p>
+        <p class="names">${COUPLE.a}<i>&amp;</i>${COUPLE.b}</p>
+        <p class="dt">${COUPLE.date}</p>
+      </div>
+      <p class="cta">Tap the medallion to open the jaali</p>`;
+    },
+  },
+};
+
+let current = null, timers = [], pal = "original", ctl = null;
+function show(id) {
+  if (!OPENINGS[id]) id = "curtains";
+  current = id;
+  timers.forEach(clearTimeout); timers = [];
+  if (ctl) { ctl.dispose(); ctl = null; }
+  const o = OPENINGS[id], col = $("#col");
+  col.classList.remove("revealed");
+  ["--base", "--tint", "--metal", "--seal-o", "--ink-o"].forEach(k => col.style.removeProperty(k));
+  // Which palette drives the colours: the one picked, or this opening's own ("Original").
+  const P = pal === "original" ? (o.native ? PALETTES[o.native] : null) : PALETTES[pal];
+  let rvBg, rvInk, rvAcc;
+  if (P) {
+    col.style.setProperty("--base", P.base); col.style.setProperty("--tint", P.tint); col.style.setProperty("--metal", P.metal);
+    if (P.seal) col.style.setProperty("--seal-o", P.seal);
+    if (P.ink) col.style.setProperty("--ink-o", P.ink);
+    rvBg = "radial-gradient(circle at 50% 35%, var(--tint), color-mix(in srgb, var(--tint) 80%, var(--base)))";
+    rvInk = "var(--ink)"; rvAcc = "var(--metal)";
+  } else { rvBg = o.page.bg; rvInk = o.page.ink; rvAcc = o.page.accent; }
+  col.style.setProperty("--rv-bg", rvBg); col.style.setProperty("--rv-ink", rvInk);
+  col.style.setProperty("--rv-accent", rvAcc); col.style.setProperty("--rv-font", o.page.font); col.style.setProperty("--rv-size", o.page.size);
+  const palName = pal === "original" ? "Original colours" : PALETTES[pal].name;
+  $("#stage").innerHTML = `
+    <section class="reveal"><div class="inner">
+      <p class="inv">${COUPLE.deva}</p>
+      <p class="eyebrow">We're getting married</p>
+      <h1 class="names">${COUPLE.a}<i>&amp;</i>${COUPLE.b}</h1>
+      <p class="when">${COUPLE.date} · ${COUPLE.city}</p>
+      <span class="tag"><b>${o.name}</b> · ${palName}</span><br>
+      <button type="button" class="replay" id="replay">Play the opening again</button>
+    </div></section>
+    <div class="op op-${id}" id="op" role="button" tabindex="0" aria-label="Open the invitation">${o.html()}</div>`;
+  const op = $("#op");
+  if (o.init) {
+    ctl = o.init(op);
+    if (!ctl && o.fallback) { op.className = "op op-" + o.fallback; op.innerHTML = OPENINGS[o.fallback].html(); }  // no WebGL: show the flat version
+  }
+  const go = () => {
+    if (op.classList.contains("is-open")) return;
+    op.classList.add("is-open");
+    if (ctl && ctl.open) ctl.open();
+    const k = REDUCED ? 0.05 : 1;
+    if (o.phase2) timers.push(setTimeout(() => op.classList.add("phase2"), o.phase2 * k));
+    timers.push(setTimeout(() => { op.classList.add("done"); col.classList.add("revealed"); if (ctl) { ctl.dispose(); ctl = null; } }, o.done * k));
+  };
+  op.addEventListener("click", go);
+  op.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  $("#replay").addEventListener("click", () => show(current));
+  document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  document.querySelectorAll("#pal button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pal === pal)));
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+}
+
+$("#picker").innerHTML = Object.entries(OPENINGS).map(([id, o]) =>
+  `<button type="button" data-id="${id}" aria-pressed="false"><b>${o.name}</b><small>${o.vibe}</small></button>`).join("");
+$("#pal").innerHTML = `<span class="lbl">Colour</span><button type="button" class="auto" data-pal="original" aria-pressed="true">Original</button>` +
+  Object.entries(PALETTES).filter(([, p]) => !p.hidden).map(([id, p]) =>
+    `<button type="button" data-pal="${id}" aria-pressed="false" aria-label="${p.name}" title="${p.name}" style="background:linear-gradient(135deg, ${p.base} 58%, ${p.metal} 58%)"></button>`).join("");
+$("#picker").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.id); });
+$("#pal").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { pal = b.dataset.pal; show(current); } });
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== current) show(id); });
+show(location.hash.slice(1) || "curtains");
+</script>

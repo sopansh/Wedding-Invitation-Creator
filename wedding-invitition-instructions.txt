@@ -1,0 +1,48 @@
+Create a complete, single-file, interactive Indian wedding invitation website using HTML, CSS, and JavaScript (you may use lightweight CDN libraries like GSAP, Canvas Confetti, or Lucide Icons).
+
+DESIGN & MOBILE-FIRST LAYOUT:
+- Design primarily for mobile phones (max-width: 480px centered cleanly on desktop) with smooth vertical scrolling and zero horizontal overflow.
+- Aesthetic: Premium Indian wedding invitation with a warm ivory/cream textured background, royal maroon/burgundy accents, and antique gold borders and typography (pair 'Cormorant Garamond' or 'Cinzel' for headings with 'Plus Jakarta Sans' for body text).
+- Interactive Opening Reveal: Start with a full-screen ornate Indian arch or wax-seal curtain ("Tap to Open Invitation") that smoothly opens on tap and starts the background music.
+
+MOVING GRAPHICS & ANIMATIONS:
+- Floating Particles: Add a subtle HTML5 Canvas layer of gently drifting golden sparkles and marigold/rose petals across the viewport.
+- Scroll Animations: Use smooth fade-up transitions, subtle parallax framing on photos, and staggered text reveals as guests scroll.
+- Interactive Widgets:
+  - Floating mute/unmute music toggle in the corner.
+  - Live ticking countdown timer to the wedding day.
+  - "View on Google Maps" and "Add to Calendar" (.ics file download) buttons for each event.
+
+COUPLE & FAMILY DETAILS:
+- Groom's Name: Sopan Shirdhonkar
+- Groom's Father: [Father's Name]
+- Groom's Mother: [Mother's Name]
+- Bride's Name: [Bride's Full Name]
+- Bride's Father: [Father's Name]
+- Bride's Mother: [Mother's Name]
+- Wedding Date: [Exact Date in February 2027]
+- City: Nagpur, Maharashtra
+
+WEDDING EVENTS TIMELINE (Render each as an ornate animated card):
+1. [Event 1, e.g., Haldi & Mehendi]
+   - Date & Time: [Date & Time]
+   - Venue: [Venue Name & Address]
+   - Google Maps Link: [Maps URL]
+   - Dress Code: [e.g., Shades of Yellow]
+
+2. [Event 2, e.g., Sangeet & Cocktail]
+   - Date & Time: [Date & Time]
+   - Venue: [Venue Name & Address]
+   - Google Maps Link: [Maps URL]
+   - Dress Code: [e.g., Indo-Western Festive]
+
+3. [Event 3, e.g., Wedding Ceremony & Reception]
+   - Date & Time: [Date & Time]
+   - Venue: [Venue Name & Address]
+   - Google Maps Link: [Maps URL]
+   - Dress Code: [e.g., Traditional Indian Ethnic]
+
+PHOTOS, RSVP & CODE STRUCTURE:
+- Integrate the uploaded photos into framed hero banners and a swipeable photo gallery with `object-fit: cover` so faces are never cropped awkwardly.
+- Add an RSVP & Blessings section at the bottom where guests can enter their name, guest count, and a short message, triggering a golden confetti/petal burst on submit.
+- Output the entire code in one self-contained `index.html` file with clear comments marking where to swap image URLs, audio files, or text.

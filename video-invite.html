@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Invite Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Josefin+Sans:wght@300;400;600&family=Tiro+Devanagari+Marathi&display=swap">
+<!--
+  ================================================================
+  VIDEO WEDDING INVITATION MAKER  ·  single file
+  ----------------------------------------------------------------
+  Open this file in Chrome / Edge / Safari.
+   1. Fill in names, families, events in the panel on the right.
+   2. Add as many photos as you like (first photo = cover).
+   3. Add your song (mp3/m4a). Without one, a built-in soft
+      shehnai-style tune plays.
+   4. Press "Download video" - it records the animation in real
+      time with the music and saves a 720x1280 video
+      (MP4 in Chrome 126+ / Safari, otherwise WebM).
+  Everything you type, plus photos and song, is saved in this
+  browser so you can come back and edit.
+  Default wording lives in DEFAULT_CFG (search "EDIT HERE").
+  ================================================================
+-->
+<style>
+:root{
+  --bg:#1B1416; --panel:#241B1E; --card:#2E2427; --line:#46383C;
+  --text:#F4EBDD; --muted:#B9A99A; --gold:#E2C27C; --maroon:#7A1A2C;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 "Josefin Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:24px;max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+h1{font:600 22px/1.2 "Cormorant Garamond",serif;margin:0 0 4px;color:var(--gold);letter-spacing:.02em}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.stagewrap{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:12px;align-self:start}
+@media (max-width:860px){.stagewrap{position:static}}
+.phone{position:relative;height:min(78vh,880px);aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px #4a3a3e}
+@media (max-width:860px){.phone{height:auto;width:min(100%,420px)}}
+canvas#stage{width:100%;height:100%;display:block;background:#000}
+#bigPlay{position:absolute;inset:auto 0 0 0;margin:auto;top:0;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(30,10,15,.55);color:#fff;font:600 17px "Josefin Sans",sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+#bigPlay[hidden]{display:none}
+.controls{display:flex;align-items:center;gap:10px;width:min(100%,520px)}
+.controls input[type=range]{flex:1}
+#time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:92px;text-align:right}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--maroon);border-color:#a8455a;font-weight:600;padding:11px 20px}
+button.small{padding:4px 9px;font-size:13px;border-radius:8px}
+button:disabled{opacity:.5;cursor:default}
+.hint{color:var(--muted);font-size:13px;margin:0;max-width:520px;text-align:center}
+.panel{display:flex;flex-direction:column;gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--gold);list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"–"}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px;letter-spacing:.02em}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;font-size:14.5px;color:var(--text);background:#1A1315;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px;margin-top:12px}
+.ev-head{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px}
+.ev-head b{color:var(--text);font-weight:600}
+.photos{display:grid;gap:10px;margin-top:10px}
+.ph{display:grid;grid-template-columns:72px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ph img{width:72px;height:96px;object-fit:cover;border-radius:8px}
+.ph .btns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ph label{margin:4px 0 2px}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;margin-top:8px}
+.drop:hover{border-color:var(--gold);color:var(--text)}
+#rec{position:fixed;inset:0;background:rgba(10,5,7,.82);display:flex;align-items:center;justify-content:center;z-index:9;text-align:center}
+#rec[hidden]{display:none}
+#rec .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 28px;max-width:340px}
+#rec .bar{height:8px;background:#3a2d31;border-radius:6px;overflow:hidden;margin:14px 0}
+#rec .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#B8893B,#F3D27A)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stagewrap">
+    <div class="phone">
+      <canvas id="stage" width="720" height="1280"></canvas>
+      <button id="bigPlay">▶ Play</button>
+    </div>
+    <div class="controls">
+      <button id="playBtn" aria-label="Play or pause">Play</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="time">0:00 / 0:00</span>
+    </div>
+    <div class="controls" style="justify-content:center">
+      <button id="exportBtn" class="primary">⬇ Download video</button>
+    </div>
+    <p class="hint" id="fmtHint"></p>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div>
+      <h1>Video Invite Maker</h1>
+      <p class="sub">Edit below; the preview updates instantly. Your edits, photos and song are saved in this browser.</p>
+    </div>
+
+    <details open>
+      <summary>Photos</summary>
+      <div class="drop" id="dropZone">Tap to add photos (or drop them here)<br><small>First photo is the cover. Add as many as you like.</small></div>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <label>Seconds per photo in the slideshow</label>
+      <input type="number" min="2" max="8" step="0.2" data-k="photoDur">
+      <div class="photos" id="photoList"></div>
+    </details>
+
+    <details open>
+      <summary>Song</summary>
+      <div id="songName" class="note">No song added: the built-in tune will play.</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button id="songBtn">Choose song</button>
+        <button id="songRemove" class="small">Remove song</button>
+      </div>
+      <input type="file" id="songInput" accept="audio/*" hidden>
+      <div class="row">
+        <div><label>Start song from (seconds)</label><input type="number" min="0" step="1" data-k="song.start"></div>
+        <div><label>Volume</label><input type="range" min="0" max="1" step="0.05" data-k="song.volume"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Opening</summary>
+      <label>Blessing line</label><input type="text" data-k="blessing">
+      <label>Headline</label><input type="text" data-k="headline">
+      <label>Date shown under the names</label><input type="text" data-k="coverDate">
+    </details>
+
+    <details open>
+      <summary>Couple &amp; families</summary>
+      <label>Line above the names</label><input type="text" data-k="familiesIntro">
+      <div class="row">
+        <div><label>Groom's name</label><input type="text" data-k="groom.name"></div>
+        <div><label>S/O label</label><input type="text" data-k="groom.rel"></div>
+      </div>
+      <label>Groom's father</label><input type="text" data-k="groom.father">
+      <label>Groom's mother</label><input type="text" data-k="groom.mother">
+      <div class="row">
+        <div><label>Bride's name</label><input type="text" data-k="bride.name"></div>
+        <div><label>D/O label</label><input type="text" data-k="bride.rel"></div>
+      </div>
+      <label>Bride's father</label><input type="text" data-k="bride.father">
+      <label>Bride's mother</label><input type="text" data-k="bride.mother">
+      <label>Invitation message</label><textarea data-k="message"></textarea>
+    </details>
+
+    <details>
+      <summary>Slideshow titles</summary>
+      <label>Title</label><input type="text" data-k="montageTitle">
+      <label>Small line under it</label><input type="text" data-k="montageSub">
+    </details>
+
+    <details open>
+      <summary>Events</summary>
+      <div id="evList"></div>
+      <button id="addEv" style="margin-top:12px">+ Add event</button>
+    </details>
+
+    <details>
+      <summary>Save the date &amp; closing</summary>
+      <label>Message</label><textarea data-k="saveMessage"></textarea>
+      <label>Date line (leave empty to build it from the events)</label><input type="text" data-k="saveDateText">
+      <label>Contact line</label><input type="text" data-k="contact">
+      <label>Closing title</label><input type="text" data-k="closing">
+      <label>Closing line</label><input type="text" data-k="closingSub">
+      <label>Signed by</label><input type="text" data-k="familiesSign">
+      <label>Hashtag</label><input type="text" data-k="hashtag">
+    </details>
+
+    <button id="resetBtn" class="small" style="align-self:flex-start">Reset wording to sample</button>
+  </aside>
+</div>
+
+<div id="rec" hidden>
+  <div class="box">
+    <div style="font:600 20px 'Cormorant Garamond',serif;color:var(--gold)">Recording your video…</div>
+    <div class="bar"><i id="recBar"></i></div>
+    <div id="recTxt" class="note">Keep this tab open and in front until it finishes.</div>
+    <button id="recCancel" class="small" style="margin-top:12px">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* =================================================================
+   EDIT HERE: default wording (used until you edit in the panel)
+   ================================================================= */
+const DEFAULT_CFG = {
+  blessing: "॥ श्री गणेशाय नमः ॥",
+  headline: "Wedding Invitation",
+  coverDate: "02 · 03 · 2027",
+  familiesIntro: "Together with their families",
+  groom: { name: "Sopan", rel: "S/O", father: "Mr. [Father's Name]", mother: "Mrs. [Mother's Name]" },
+  bride: { name: "Vaishnavi", rel: "D/O", father: "Mr. [Father's Name]", mother: "Mrs. [Mother's Name]" },
+  message: "We invite you to be a part of a celebration filled with love, laughter and beautiful memories. Join us as two hearts come together to begin their forever.",
+  montageTitle: "Our Journey",
+  montageSub: "MOMENTS WE CHERISH",
+  // theme: blush | marigold | royal | night | garden
+  events: [
+    { title: "Engagement & Haldi", tagline: "A MORNING OF TURMERIC & SMILES", date: "2027-03-01", time: "10:00 AM onwards", venue: "[Venue Name]", address: "[Street address], Nagpur", theme: "marigold" },
+    { title: "Wedding Ceremony", tagline: "THE AUSPICIOUS MUHURAT", date: "2027-03-02", time: "11:30 AM", venue: "[Venue Name]", address: "[Street address], Nagpur", theme: "royal" },
+    { title: "Reception & Dinner", tagline: "A NIGHT TO REMEMBER FOREVER", date: "2027-03-04", time: "7:30 PM onwards", venue: "[Venue Name]", address: "[Street address], Gwalior", theme: "night" },
+  ],
+  saveMessage: "As two hearts unite to begin a beautiful chapter of forever, we would be delighted to have you by our side.\n\nYour presence will make our moments even more memorable.",
+  saveDateText: "",
+  contact: "Contact: [Phone number]",
+  closing: "With love & blessings",
+  closingSub: "Your presence is the greatest gift",
+  familiesSign: "Shirdhonkar & [Bride's surname] Families",
+  hashtag: "#SopanWedsVaishnavi",
+  photoDur: 3.2,
+  song: { start: 0, volume: 0.9 },
+};
+const THEME_NAMES = { blush: "Blush arch", marigold: "Marigold & diyas", royal: "Royal maroon", night: "Night & fairy lights", garden: "Garden green" };
+
+/* ================================================================= */
+const W = 720, H = 1280, XF = 0.7;
+const cv = document.getElementById("stage"), ctx = cv.getContext("2d");
+const off = document.createElement("canvas"); off.width = W; off.height = H;
+const octx = off.getContext("2d");
+let g = ctx;
+
+let cfg = structuredClone(DEFAULT_CFG);
+let photos = [];          // {img, blob, caption, focus}
+let song = null;          // {blob, name, url}
+
+const FAM = {
+  caps: '"Cinzel","Tiro Devanagari Marathi",serif',
+  serif: '"Cormorant Garamond","Tiro Devanagari Marathi",serif',
+  script: '"Great Vibes","Tiro Devanagari Marathi",cursive',
+  sans: '"Josefin Sans","Tiro Devanagari Marathi",sans-serif',
+  deva: '"Tiro Devanagari Marathi",serif',
+};
+const font = (w, s, f) => `${w} ${s}px ${FAM[f]}`;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c1 = 1.5, c3 = c1 + 1; return x <= 0 ? 0 : 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 13.13) * 43758.5453; return x - Math.floor(x); };
+
+const THEMES = {
+  blush:    { name: "blush", top: "#F7EAF1", bot: "#E6D3E6", ink: "#2B2233", accent: "#B4234A", gold: "#B8893B", sub: "#594659", frameA: "#EFD9B4", frameB: "#C49A62", petals: ["#F4B6C2", "#FFFFFF", "#E88FA3"], paper: .35 },
+  marigold: { name: "marigold", top: "#FDF4EA", bot: "#F7E2CE", ink: "#24160F", accent: "#B5301F", gold: "#B8893B", sub: "#4A3426", frameA: "#F5E1CF", frameB: "#D49F78", petals: ["#F7A21B", "#FFC93C", "#E8590C"], paper: .35 },
+  night:    { name: "night", top: "#060508", bot: "#1B1215", ink: "#F6EEDF", accent: "#EBCB7E", gold: "#D9B86A", sub: "#DCCFBB", frameA: "#2A2024", frameB: "#5A4A3A", petals: ["#FFFFFF", "#E9C979", "#FFE8B0"], paper: .08 },
+  garden:   { name: "garden", top: "#EEF3E4", bot: "#CFDDBD", ink: "#1F2318", accent: "#3F5A2A", gold: "#94722D", sub: "#353A2A", frameA: "#E8EFD9", frameB: "#9DB07F", petals: ["#FFFFFF", "#F7F3E6", "#CFE3B4"], paper: .25 },
+  royal:    { name: "royal", top: "#6E1124", bot: "#2A0610", ink: "#FBF0DB", accent: "#EBCB7E", gold: "#D6AE5B", sub: "#EAD9BE", frameA: "#4E0A17", frameB: "#C9A05A", petals: ["#E9C979", "#F4B6C2", "#FFFFFF"], paper: .12 },
+};
+
+/* ---------------- sprites (drawn once) ---------------- */
+function sprite(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; }
+const paperPat = (() => {
+  const c = sprite(256, 256, (x) => {
+    const d = x.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 200 + rnd(i, 7) * 55; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 26; }
+    x.putImageData(d, 0, 0);
+    x.strokeStyle = "rgba(120,90,60,.05)";
+    for (let i = 0; i < 40; i++) { x.beginPath(); x.moveTo(rnd(i, 1) * 256, rnd(i, 2) * 256); x.lineTo(rnd(i, 3) * 256, rnd(i, 4) * 256); x.stroke(); }
+  });
+  return ctx.createPattern(c, "repeat");
+})();
+function marigoldSprite(base, dark, light) {
+  return sprite(30, 30, (x) => {
+    const cx = 15, cy = 15;
+    for (let ring = 0; ring < 3; ring++) {
+      const rr = 10 - ring * 3.2, n = 14 - ring * 3;
+      for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2 + ring * .4;
+        x.fillStyle = [dark, base, light][ring];
+        x.beginPath(); x.arc(cx + Math.cos(a) * rr * .75, cy + Math.sin(a) * rr * .75, 4.2 - ring * .6, 0, 7); x.fill();
+      }
+    }
+    x.fillStyle = dark; x.beginPath(); x.arc(cx, cy, 2, 0, 7); x.fill();
+  });
+}
+const MARI = [marigoldSprite("#F28C1B", "#D9620B", "#FFB347"), marigoldSprite("#FFC21A", "#E89A0C", "#FFE27A"), marigoldSprite("#E8590C", "#B9400A", "#F79A3E")];
+const rose = sprite(64, 64, (x) => {
+  const cx = 32, cy = 32;
+  let gr = x.createRadialGradient(cx, cy, 2, cx, cy, 28); gr.addColorStop(0, "#7A0A1A"); gr.addColorStop(.7, "#C21E36"); gr.addColorStop(1, "#8E1024");
+  x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, 27, 0, 7); x.fill();
+  for (let k = 0; k < 9; k++) {
+    const r = 24 - k * 2.4, a = k * 1.9;
+    x.strokeStyle = k % 2 ? "rgba(255,170,180,.55)" : "rgba(90,0,15,.55)"; x.lineWidth = 2.2;
+    x.beginPath(); x.arc(cx + Math.cos(a) * 2, cy + Math.sin(a) * 2, r, a, a + 3.6); x.stroke();
+  }
+});
+const pinkRose = sprite(64, 64, (x) => {
+  const cx = 32, cy = 32;
+  let gr = x.createRadialGradient(cx, cy, 2, cx, cy, 28); gr.addColorStop(0, "#C9546F"); gr.addColorStop(.7, "#F2A7B8"); gr.addColorStop(1, "#E3899E");
+  x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, 27, 0, 7); x.fill();
+  for (let k = 0; k < 9; k++) {
+    const r = 24 - k * 2.4, a = k * 1.9;
+    x.strokeStyle = k % 2 ? "rgba(255,235,240,.7)" : "rgba(160,50,80,.45)"; x.lineWidth = 2.2;
+    x.beginPath(); x.arc(cx + Math.cos(a) * 2, cy + Math.sin(a) * 2, r, a, a + 3.6); x.stroke();
+  }
+});
+const leaf = sprite(48, 22, (x) => {
+  const gr = x.createLinearGradient(0, 0, 0, 22); gr.addColorStop(0, "#6E9A4A"); gr.addColorStop(1, "#2F5A26");
+  x.fillStyle = gr; x.beginPath(); x.moveTo(2, 11); x.quadraticCurveTo(24, -6, 46, 11); x.quadraticCurveTo(24, 28, 2, 11); x.fill();
+  x.strokeStyle = "rgba(220,240,200,.5)"; x.lineWidth = 1; x.beginPath(); x.moveTo(4, 11); x.lineTo(44, 11); x.stroke();
+});
+const whiteFlower = sprite(26, 26, (x) => {
+  x.fillStyle = "#FFFFFF";
+  for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; x.beginPath(); x.ellipse(13 + Math.cos(a) * 6, 13 + Math.sin(a) * 6, 5.5, 4, a, 0, 7); x.fill(); }
+  x.fillStyle = "#F2C94C"; x.beginPath(); x.arc(13, 13, 3, 0, 7); x.fill();
+});
+const petalSpr = {};
+function petal(col) {
+  return petalSpr[col] || (petalSpr[col] = sprite(26, 16, (x) => {
+    const gr = x.createLinearGradient(0, 0, 26, 0); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(255,255,255,.6)");
+    x.fillStyle = gr; x.beginPath(); x.ellipse(13, 8, 12, 6.5, 0, 0, 7); x.fill();
+  }));
+}
+const glow = sprite(64, 64, (x) => {
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,250,230,1)"); gr.addColorStop(.25, "rgba(255,220,150,.6)"); gr.addColorStop(1, "rgba(255,200,120,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+});
+const mandala = sprite(640, 640, (x) => {
+  x.translate(320, 320); x.strokeStyle = "#EBCB7E"; x.fillStyle = "#EBCB7E"; x.lineWidth = 2;
+  const rings = [[70, 10, 26], [130, 16, 34], [200, 24, 40], [270, 32, 40]];
+  rings.forEach(([r, n, len], ri) => {
+    for (let k = 0; k < n; k++) {
+      x.save(); x.rotate(k / n * Math.PI * 2 + ri * .2);
+      x.beginPath(); x.ellipse(0, -r, len * .28, len * .6, 0, 0, 7); x.stroke();
+      x.beginPath(); x.arc(0, -r - len * .9, 3, 0, 7); x.fill();
+      x.restore();
+    }
+    x.beginPath(); x.arc(0, 0, r - len * .75, 0, 7); x.stroke();
+  });
+  x.beginPath(); x.arc(0, 0, 300, 0, 7); x.setLineDash([2, 10]); x.lineWidth = 4; x.lineCap = "round"; x.stroke();
+});
+const rangoli = sprite(720, 280, (x) => {
+  const cx = 360, cy = 300;
+  const ring = (r, n, fn) => { for (let k = 0; k < n; k++) { const a = Math.PI + k / (n - 1) * Math.PI; fn(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a); } };
+  x.fillStyle = "#F6D046"; x.beginPath(); x.arc(cx, cy, 290, 0, 7); x.fill();
+  x.fillStyle = "#C2261E"; x.beginPath(); x.arc(cx, cy, 250, 0, 7); x.fill();
+  ring(270, 46, (px, py) => x.drawImage(MARI[0], px - 14, py - 14, 28, 28));
+  ring(228, 22, (px, py, a) => { x.save(); x.translate(px, py); x.rotate(a + Math.PI / 2); x.fillStyle = "#F28C1B"; x.beginPath(); x.ellipse(0, 0, 12, 26, 0, 0, 7); x.fill(); x.restore(); });
+  x.fillStyle = "#FFF5E0"; x.beginPath(); x.arc(cx, cy, 190, 0, 7); x.fill();
+  ring(175, 30, (px, py) => { x.fillStyle = "#D6336C"; x.beginPath(); x.arc(px, py, 7, 0, 7); x.fill(); });
+  x.fillStyle = "#2F7A3A"; x.beginPath(); x.arc(cx, cy, 155, 0, 7); x.fill();
+  ring(135, 18, (px, py, a) => { x.save(); x.translate(px, py); x.rotate(a + Math.PI / 2); x.fillStyle = "#FFC21A"; x.beginPath(); x.ellipse(0, 0, 10, 20, 0, 0, 7); x.fill(); x.restore(); });
+  x.fillStyle = "#C2261E"; x.beginPath(); x.arc(cx, cy, 100, 0, 7); x.fill();
+  ring(80, 12, (px, py) => x.drawImage(MARI[1], px - 13, py - 13, 26, 26));
+  x.fillStyle = "#F6D046"; x.beginPath(); x.arc(cx, cy, 55, 0, 7); x.fill();
+});
+
+/* ---------------- text helpers ---------------- */
+const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+const gcache = new Map();
+function graphemes(s) { let r = gcache.get(s); if (!r) { r = seg ? [...seg.segment(s)].map(x => x.segment) : Array.from(s); gcache.set(s, r); } return r; }
+function alpha(a, fn) { if (a <= 0.001) return; g.save(); g.globalAlpha *= Math.min(1, a); fn(); g.restore(); }
+function goldGrad(y, s) { const gr = g.createLinearGradient(0, y - s * .6, 0, y + s * .6); gr.addColorStop(0, "#9A7124"); gr.addColorStop(.45, "#F7E1A0"); gr.addColorStop(.7, "#D7AE55"); gr.addColorStop(1, "#8E6620"); return gr; }
+function text(str, x, y, o) {
+  g.save(); g.font = o.f; g.textAlign = o.align || "center"; g.textBaseline = "middle";
+  if (o.ls) g.letterSpacing = o.ls + "px";
+  g.fillStyle = typeof o.color === "function" ? o.color(y, +(/(\d+)px/.exec(o.f) || [0, 40])[1]) : o.color;
+  if (o.shadow) { g.shadowColor = o.shadow; g.shadowBlur = o.blur || 12; }
+  g.fillText(str, x, y); g.restore();
+}
+function wrap(str, f, maxW, ls) {
+  g.save(); g.font = f; if (ls) g.letterSpacing = ls + "px";
+  const out = [];
+  for (const para of String(str).split("\n")) {
+    if (!para.trim()) { out.push(""); continue; }
+    let line = "";
+    for (const w of para.split(/\s+/)) {
+      const test = line ? line + " " + w : w;
+      if (g.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+    }
+    out.push(line);
+  }
+  g.restore(); return out;
+}
+function fadeUp(t, start, str, x, y, o, dur = .9) {
+  const a = eo(pr(t, start, start + dur));
+  alpha(a, () => text(str, x, y + (1 - a) * 26, o));
+}
+function typeText(t, start, cps, str, x, y, o) {
+  const gs = graphemes(str); const n = Math.floor((t - start) * cps);
+  if (n <= 0) return;
+  g.save(); g.font = o.f; if (o.ls) g.letterSpacing = o.ls + "px";
+  const full = g.measureText(str).width; g.restore();
+  text(gs.slice(0, n).join(""), x - full / 2, y, { ...o, align: "left" });
+}
+function typeLines(lines, x, y0, lh, t, start, cps, o) {
+  let used = Math.floor((t - start) * cps);
+  lines.forEach((ln, i) => {
+    if (used <= 0) return;
+    const gs = graphemes(ln); const n = Math.min(gs.length, used); used -= gs.length + 2;
+    g.save(); g.font = o.f; const full = g.measureText(ln).width; g.restore();
+    text(gs.slice(0, n).join(""), x - full / 2, y0 + i * lh, { ...o, align: "left" });
+  });
+}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function ordinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return s[(v - 20) % 10] || s[v] || s[0]; }
+function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function dateParts(d) { return [{ s: String(d.getDate()) }, { s: ordinal(d.getDate()), sup: 1 }, { s: " " + MONTHS[d.getMonth()] + " " + d.getFullYear() }]; }
+function rich(parts, x, y, size, color, fam, weight = 500) {
+  g.save(); g.textBaseline = "middle"; g.textAlign = "left";
+  const ws = parts.map(p => { g.font = font(weight, p.sup ? size * .55 : size, fam); return g.measureText(p.s).width; });
+  let sx = x - ws.reduce((a, b) => a + b, 0) / 2;
+  g.fillStyle = typeof color === "function" ? color(y, size) : color;
+  parts.forEach((p, i) => { g.font = font(weight, p.sup ? size * .55 : size, fam); g.fillText(p.s, sx, p.sup ? y - size * .28 : y); sx += ws[i]; });
+  g.restore();
+}
+function saveDateParts() {
+  if (cfg.saveDateText.trim()) return [{ s: cfg.saveDateText.trim() }];
+  const ds = cfg.events.map(e => parseDate(e.date)).filter(Boolean).sort((a, b) => a - b);
+  if (!ds.length) return [{ s: "" }];
+  const a = ds[0], b = ds[ds.length - 1];
+  if (+a === +b) return dateParts(a);
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear())
+    return [{ s: String(a.getDate()) }, { s: ordinal(a.getDate()), sup: 1 }, { s: " – " + b.getDate() }, { s: ordinal(b.getDate()), sup: 1 }, { s: " " + MONTHS[a.getMonth()] + " " + a.getFullYear() }];
+  return [...dateParts(a), { s: " – " }, ...dateParts(b)];
+}
+
+/* ---------------- drawing primitives ---------------- */
+function bg(th) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, th.top); gr.addColorStop(1, th.bot);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  alpha(th.paper, () => { g.fillStyle = paperPat; g.fillRect(0, 0, W, H); });
+  const vg = g.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .5, H * .8);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, th.name === "night" ? "rgba(0,0,0,.5)" : "rgba(60,20,20,.18)");
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+function archPath(c, L, R, yS, yP, bottom) {
+  const m = (L + R) / 2, hgt = yS - yP;
+  c.moveTo(L, bottom); c.lineTo(L, yS);
+  c.bezierCurveTo(L, yS - hgt * .55, m - (m - L) * .35, yP + hgt * .35, m, yP);
+  c.bezierCurveTo(m + (R - m) * .35, yP + hgt * .35, R, yS - hgt * .55, R, yS);
+  c.lineTo(R, bottom); c.closePath();
+}
+function archYAt(x, L, R, yS, yP) {
+  const m = (L + R) / 2, hgt = yS - yP; if (x > m) x = 2 * m - x;
+  const P = [[L, yS], [L, yS - hgt * .55], [m - (m - L) * .35, yP + hgt * .35], [m, yP]];
+  let best = yS, bd = 1e9;
+  for (let i = 0; i <= 60; i++) {
+    const u = i / 60, a = (1 - u) ** 3, b = 3 * (1 - u) ** 2 * u, c = 3 * (1 - u) * u * u, d = u ** 3;
+    const px = a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0];
+    const py = a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1];
+    if (Math.abs(px - x) < bd) { bd = Math.abs(px - x); best = py; }
+  }
+  return best;
+}
+function drawArch(th, o) {
+  const { L, R, yS, yP } = o;
+  g.save();
+  g.beginPath(); g.rect(-20, -20, W + 40, H + 40); archPath(g, L, R, yS, yP, H + 20);
+  const fg = g.createLinearGradient(0, 0, 0, H); fg.addColorStop(0, th.frameA); fg.addColorStop(1, th.frameA);
+  g.fillStyle = fg; g.fill("evenodd"); g.clip("evenodd");
+  alpha(.6, () => { g.fillStyle = paperPat; g.fillRect(0, 0, W, H); });
+  let lg = g.createLinearGradient(0, 0, L, 0); lg.addColorStop(0, "rgba(0,0,0,.18)"); lg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = lg; g.fillRect(0, 0, L, H);
+  lg = g.createLinearGradient(W, 0, R, 0); lg.addColorStop(0, "rgba(0,0,0,.18)"); lg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = lg; g.fillRect(R, 0, W - R, H);
+  g.fillStyle = th.frameB;
+  [[0, L + 6], [R - 6, W]].forEach(([a, b]) => {
+    g.fillRect(a, yS - 8, b - a, 12); g.fillRect(a, yS + 12, b - a, 4);
+    g.fillRect(a, H - 70, b - a, 10); g.fillRect(a, H - 52, b - a, 4);
+  });
+  g.strokeStyle = th.frameB; g.lineWidth = 2;
+  if (L > 30) { g.strokeRect(12, yS + 34, L - 24, H - 70 - yS - 52); g.strokeRect(R + 12, yS + 34, W - R - 24, H - 70 - yS - 52); }
+  g.restore();
+  g.strokeStyle = th.frameB; g.lineWidth = 5; g.beginPath(); archPath(g, L, R, yS, yP, H + 20); g.stroke();
+  g.strokeStyle = th.gold; g.lineWidth = 1.6; g.beginPath(); archPath(g, L - 11, R + 11, yS, yP - 11, H + 20); g.stroke();
+  if (yP > 34) {
+    g.save(); g.setLineDash([.1, 13]); g.lineCap = "round"; g.lineWidth = 6; g.strokeStyle = th.gold;
+    g.beginPath(); archPath(g, L - 23, R + 23, yS, yP - 23, H + 20); g.stroke(); g.restore();
+  }
+}
+function bell(x, top, len, t, ph, th, s = 1) {
+  if (len < 2) return;
+  g.save(); g.translate(x, top); g.rotate(Math.sin(t * 1.8 + ph) * .06);
+  g.strokeStyle = th.gold; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len); g.stroke();
+  g.fillStyle = th.gold;
+  for (let y = 10; y < len - 6; y += 15) { g.beginPath(); g.ellipse(0, y, 3, 5, 0, 0, 7); g.fill(); }
+  g.translate(0, len); g.scale(s, s);
+  const gr = g.createLinearGradient(-26, 0, 26, 0); gr.addColorStop(0, "#6E4C14"); gr.addColorStop(.45, "#F6D987"); gr.addColorStop(1, "#7E5818");
+  g.fillStyle = gr; g.beginPath(); g.arc(0, -2, 6, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(-8, 0); g.bezierCurveTo(-10, 14, -16, 26, -26, 44); g.quadraticCurveTo(0, 52, 26, 44); g.bezierCurveTo(16, 26, 10, 14, 8, 0); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(0, 45, 27, 6, 0, 0, 7); g.fill(); g.strokeStyle = "#5E4010"; g.lineWidth = 1; g.stroke();
+  g.fillStyle = "#5E4010"; g.beginPath(); g.arc(Math.sin(t * 3 + ph) * 3, 54, 5, 0, 7); g.fill();
+  g.restore();
+}
+function strand(x, top, len, t, seed, step = 17, size = 26) {
+  const n = Math.floor(len / step);
+  for (let i = 0; i < n; i++) {
+    const y = top + i * step, sw = Math.sin(t * 1.3 + seed) * i * .3;
+    g.drawImage(MARI[(i + seed) % 3], x + sw - size / 2, y - size / 2, size, size);
+  }
+}
+function diya(x, y, t, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.globalCompositeOperation = "lighter";
+  const fl = 1 + Math.sin(t * 13) * .06 + Math.sin(t * 7.3) * .05;
+  alpha(.7, () => g.drawImage(glow, -45 * fl, -70 * fl, 90 * fl, 90 * fl));
+  g.globalCompositeOperation = "source-over";
+  const gr = g.createLinearGradient(-30, 0, 30, 0); gr.addColorStop(0, "#7A4A12"); gr.addColorStop(.5, "#E8B254"); gr.addColorStop(1, "#7A4A12");
+  g.fillStyle = gr; g.beginPath(); g.moveTo(-32, 0); g.quadraticCurveTo(0, 34, 32, 0); g.quadraticCurveTo(36, -4, 38, -8); g.lineTo(-30, -4); g.closePath(); g.fill();
+  g.fillStyle = "#5A330C"; g.beginPath(); g.ellipse(0, -3, 32, 6, 0, 0, 7); g.fill();
+  g.save(); g.translate(26, -10); g.scale(1, fl);
+  const fgr = g.createRadialGradient(0, -6, 1, 0, -10, 16); fgr.addColorStop(0, "#FFFBE6"); fgr.addColorStop(.4, "#FFD24A"); fgr.addColorStop(1, "rgba(255,120,20,0)");
+  g.fillStyle = fgr; g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(10, -8, 0, -30 + Math.sin(t * 9) * 2); g.quadraticCurveTo(-10, -8, 0, 2); g.fill();
+  g.restore(); g.restore();
+}
+function sparkle(x, y, s, a) {
+  alpha(a, () => {
+    g.save(); g.globalCompositeOperation = "lighter"; g.translate(x, y);
+    g.drawImage(glow, -s * 1.5, -s * 1.5, s * 3, s * 3);
+    g.fillStyle = "#FFF8E0"; g.beginPath();
+    g.moveTo(0, -s * 2); g.quadraticCurveTo(0, 0, s * 2, 0); g.quadraticCurveTo(0, 0, 0, s * 2); g.quadraticCurveTo(0, 0, -s * 2, 0); g.quadraticCurveTo(0, 0, 0, -s * 2);
+    g.fill(); g.restore();
+  });
+}
+function petals(th, t, count, a = 1, kind = "petal") {
+  alpha(a, () => {
+    for (let i = 0; i < count; i++) {
+      const sp = 45 + rnd(i, 1) * 70;
+      const y = ((rnd(i, 2) * (H + 200) + t * sp) % (H + 200)) - 100;
+      const x = rnd(i, 3) * W + Math.sin(t * .8 + i) * 34;
+      const s = .6 + rnd(i, 5) * .7;
+      g.save(); g.translate(x, y); g.rotate(t * (rnd(i, 4) - .5) * 3 + i);
+      if (kind === "flower") g.drawImage(whiteFlower, -10 * s, -10 * s, 20 * s, 20 * s);
+      else g.drawImage(petal(th.petals[i % th.petals.length]), -13 * s, -8 * s, 26 * s, 16 * s);
+      g.restore();
+    }
+  });
+}
+function sparkles(t, count, region = [0, 0, W, H], a = 1) {
+  for (let i = 0; i < count; i++) {
+    const x = region[0] + rnd(i, 11) * region[2], y = region[1] + rnd(i, 12) * region[3];
+    const tw = Math.max(0, Math.sin(t * (1.5 + rnd(i, 13) * 2) + i * 2.1));
+    sparkle(x, y, 2 + rnd(i, 14) * 4, tw * a);
+  }
+}
+function roseCluster(x, y, s, seed, spr = rose) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  for (let k = 0; k < 6; k++) { g.save(); g.rotate(k * 1.05 + seed); g.drawImage(leaf, 10, -11, 48, 22); g.restore(); }
+  g.drawImage(spr, -32, -32, 64, 64);
+  g.drawImage(spr, 18, 6, 40, 40);
+  g.drawImage(spr, -50, 4, 36, 36);
+  g.restore();
+}
+function placeholder(x, y, w, h, th) {
+  const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, "#EADCCB"); gr.addColorStop(1, "#CDB59A");
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  const cx = x + w / 2, cy = y + h / 2 - 16, s = Math.min(w, h) * .12;
+  g.fillStyle = "rgba(122,26,44,.55)"; g.beginPath();
+  g.moveTo(cx, cy + s); g.bezierCurveTo(cx - s * 2, cy - s * .2, cx - s, cy - s * 1.6, cx, cy - s * .6);
+  g.bezierCurveTo(cx + s, cy - s * 1.6, cx + s * 2, cy - s * .2, cx, cy + s); g.fill();
+  text("Add your photo", cx, cy + s * 2.2, { f: font(400, Math.max(18, s * .7), "sans"), color: "rgba(60,30,30,.7)" });
+}
+function drawPhoto(ph, x, y, w, h, zoom = 1, panX = 0, th) {
+  if (!ph || !ph.img) { placeholder(x, y, w, h, th); return; }
+  const img = ph.img, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const ir = iw / ih, r = w / h; let sw, sh;
+  if (ir > r) { sh = ih; sw = sh * r; } else { sw = iw; sh = sw / r; }
+  sw /= zoom; sh /= zoom;
+  const sx = clamp((iw - sw) * (.5 + panX), 0, iw - sw), sy = clamp((ih - sh) * ((ph.focus ?? 35) / 100), 0, ih - sh);
+  g.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+function archPhoto(ph, x, y, w, h, zoom, th) {
+  const yS = y + w * .42;
+  g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 30; g.shadowOffsetY = 12;
+  g.fillStyle = th.gold; g.beginPath(); archPath(g, x - 14, x + w + 14, yS, y - 14, y + h + 14); g.fill(); g.restore();
+  g.fillStyle = "#FFF8EA"; g.beginPath(); archPath(g, x - 7, x + w + 7, yS, y - 7, y + h + 7); g.fill();
+  g.save(); g.beginPath(); archPath(g, x, x + w, yS, y, y + h); g.clip();
+  drawPhoto(ph, x, y, w, h, zoom, 0, th); g.restore();
+  g.strokeStyle = th.gold; g.lineWidth = 2; g.beginPath(); archPath(g, x + 8, x + w - 8, yS, y + 8, y + h - 8); g.stroke();
+}
+function circlePhoto(ph, cx, cy, r, zoom, th, t) {
+  g.save(); g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 30;
+  g.fillStyle = goldGrad(cy, r * 2); g.beginPath(); g.arc(cx, cy, r + 12, 0, 7); g.fill(); g.restore();
+  g.fillStyle = "#FFF8EA"; g.beginPath(); g.arc(cx, cy, r + 5, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip(); drawPhoto(ph, cx - r, cy - r, r * 2, r * 2, zoom, 0, th); g.restore();
+  for (let k = 0; k < 28; k++) {
+    const a = k / 28 * Math.PI * 2 + t * .05;
+    g.drawImage(MARI[k % 3], cx + Math.cos(a) * (r + 13) - 9, cy + Math.sin(a) * (r + 13) - 9, 18, 18);
+  }
+}
+function framedPhoto(ph, x, y, w, h, zoom, panX, th) {
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 40; g.shadowOffsetY = 16;
+  g.fillStyle = goldGrad(y + h / 2, h); g.fillRect(x - 16, y - 16, w + 32, h + 32); g.restore();
+  g.fillStyle = "#2A0610"; g.fillRect(x - 6, y - 6, w + 12, h + 12);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); drawPhoto(ph, x, y, w, h, zoom, panX, th); g.restore();
+  g.strokeStyle = "rgba(247,225,160,.8)"; g.lineWidth = 1.5; g.strokeRect(x + 10, y + 10, w - 20, h - 20);
+  [[x - 16, y - 16], [x + w + 16, y - 16], [x - 16, y + h + 16], [x + w + 16, y + h + 16]].forEach(([px, py]) => {
+    g.save(); g.translate(px, py); g.rotate(Math.PI / 4); g.fillStyle = "#F7E1A0"; g.fillRect(-11, -11, 22, 22);
+    g.fillStyle = "#8E1024"; g.fillRect(-5, -5, 10, 10); g.restore();
+  });
+}
+
+/* ---------------- theme decorations ---------------- */
+const ARCH = { L: 58, R: 662, yS: 370, yP: 76 };
+function decorBack(th, t) {
+  if (th.name === "royal") alpha(.13, () => { g.save(); g.translate(W / 2, H * .52); g.rotate(t * .05); g.drawImage(mandala, -380, -380, 760, 760); g.restore(); });
+  if (th.name === "night") {
+    for (let i = 0; i < 160; i++) {
+      const x = rnd(i, 21) * W, y = rnd(i, 22) * H * .9, tw = .35 + .65 * Math.abs(Math.sin(t * (.6 + rnd(i, 23)) + i));
+      g.fillStyle = `rgba(255,245,225,${tw * (.3 + rnd(i, 24) * .6)})`; g.fillRect(x, y, 1.6, 1.6);
+    }
+    const hz = 900, base = 1150;
+    for (let k = 0; k < 7; k++) {
+      const y0 = base + (H - base) * Math.pow(k / 7, 1.6), y1 = base + (H - base) * Math.pow((k + 1) / 7, 1.6);
+      for (let j = -14; j < 14; j++) {
+        const X = (y, jj) => W / 2 + jj * 92 * (y - hz) / (H - hz);
+        g.fillStyle = (j + k) % 2 ? "#141012" : "#E9E2D6";
+        g.beginPath(); g.moveTo(X(y0, j), y0); g.lineTo(X(y0, j + 1), y0); g.lineTo(X(y1, j + 1), y1); g.lineTo(X(y1, j), y1); g.fill();
+      }
+    }
+    const fg = g.createLinearGradient(0, base, 0, H); fg.addColorStop(0, "rgba(10,6,8,.85)"); fg.addColorStop(1, "rgba(10,6,8,.1)");
+    g.fillStyle = fg; g.fillRect(0, base, W, H - base);
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 46; i++) {
+      const x = 20 + rnd(i, 31) * (W - 40), hgt = 50 + rnd(i, 32) * 240, tw = .5 + .5 * Math.sin(t * 2 + i);
+      const lg = g.createLinearGradient(0, base - hgt, 0, base); lg.addColorStop(0, `rgba(255,240,210,${.7 * tw})`); lg.addColorStop(1, "rgba(255,240,210,0)");
+      g.fillStyle = lg; g.fillRect(x, base - hgt, 1.6, hgt);
+      g.globalAlpha = tw; g.drawImage(glow, x - 9, base - hgt - 9, 18, 18); g.globalAlpha = 1;
+    }
+    g.restore();
+  }
+  if (th.name === "garden") {
+    for (let i = 0; i < 16; i++) {
+      const x = rnd(i, 41) * W, y = rnd(i, 42) * H, r = 40 + rnd(i, 43) * 110;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,240,.35)" : "rgba(160,190,120,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }
+}
+function decorFront(th, t, intro = 0, short = false) {
+  const a = eo(pr(t, intro, intro + 1.2));
+  if (th.name === "blush" || th.name === "royal" || th.name === "marigold") {
+    drawArch(th, ARCH);
+    if (th.name !== "marigold") {
+      [[110, 150, 0], [172, 95, 1.3], [548, 95, 2.1], [610, 150, .7]].forEach(([x, len, ph], k) => {
+        const p = eback(pr(t, intro + .2 + k * .12, intro + 1.4 + k * .12));
+        bell(x, archYAt(x, ARCH.L, ARCH.R, ARCH.yS, ARCH.yP) - 4, len * p * (short ? .45 : 1), t, ph, th, short ? .75 : .9);
+      });
+    }
+    if (th.name === "blush") {
+      const s = eback(pr(t, intro, intro + 1));
+      roseCluster(70, ARCH.yS - 20, .9 * s, 0, pinkRose); roseCluster(650, ARCH.yS - 20, .9 * s, 2, pinkRose);
+      roseCluster(125, 120, .7 * s, 1, rose); roseCluster(595, 120, .7 * s, 3, rose);
+    }
+    if (th.name === "marigold") {
+      [[118, 300], [160, 230], [202, 330], [518, 330], [560, 230], [602, 300]].forEach(([x, len], k) => {
+        const p = eo(pr(t, intro + k * .1, intro + 1.3 + k * .1)), top = archYAt(x, ARCH.L, ARCH.R, ARCH.yS, ARCH.yP);
+        const maxEnd = short ? 250 : (x < 150 || x > 570 ? 560 : 300);
+        strand(x, top, Math.min(len, maxEnd - top) * p, t, k);
+      });
+      const pp = eo(pr(t, intro + .3, intro + 1.4));
+      strand(ARCH.L + 2, ARCH.yS + 26, (H - ARCH.yS - 100) * pp, 0, 0, 15, 22);
+      strand(ARCH.R - 2, ARCH.yS + 26, (H - ARCH.yS - 100) * pp, 0, 1, 15, 22);
+      alpha(a, () => { diya(30, ARCH.yS - 22, t, .8); diya(690, ARCH.yS - 22, t + 1, .8); });
+    }
+  }
+  if (th.name === "night") {
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 15; i++) {
+      const x = 24 + i * 48 + rnd(i, 51) * 10, len = (120 + rnd(i, 52) * 260) * eo(pr(t, intro + i * .05, intro + 1.4 + i * .05));
+      g.strokeStyle = "rgba(255,230,190,.25)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, len); g.stroke();
+      for (let y = 30; y < len; y += 26) {
+        const tw = .45 + .55 * Math.abs(Math.sin(t * 2.2 + i * 1.7 + y * .05));
+        g.globalAlpha = tw; g.drawImage(glow, x - 11, y - 11, 22, 22);
+      }
+    }
+    g.restore();
+    for (let i = 0; i < 26; i++) {
+      const x = rnd(i, 61) * W, y = rnd(i, 62) * 60 - 10, s = (.5 + rnd(i, 63) * .5) * eback(pr(t, intro + rnd(i, 64) * .6, intro + .8 + rnd(i, 64) * .6));
+      g.save(); g.translate(x, y); g.rotate(rnd(i, 65) * 6); g.drawImage(leaf, -24 * s * 1.3, -11 * s * 1.3, 48 * s * 1.3, 22 * s * 1.3); g.restore();
+    }
+    for (let i = 0; i < 12; i++) { const x = 30 + rnd(i, 66) * (W - 60), y = 20 + rnd(i, 67) * 50, s = .7 * eback(pr(t, intro + .3 + i * .05, intro + 1.2 + i * .05)); g.drawImage(rose, x - 32 * s, y - 32 * s, 64 * s, 64 * s); }
+    const s2 = eback(pr(t, intro + .5, intro + 1.5));
+    roseCluster(40, 1110, .9 * s2, 1); roseCluster(680, 1110, .9 * s2, 4);
+  }
+  if (th.name === "garden") {
+    for (let i = 0; i < 60; i++) {
+      const x = rnd(i, 71) * W, y = rnd(i, 72) * 80 - 10, s = 1.1 * eback(pr(t, intro + rnd(i, 73) * .7, intro + .9 + rnd(i, 73) * .7));
+      g.save(); g.translate(x, y); g.rotate(rnd(i, 74) * 6); g.drawImage(leaf, -26 * s, -12 * s, 52 * s, 24 * s); g.restore();
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = rnd(i, 75) * W, len = (40 + rnd(i, 76) * 120) * eo(pr(t, intro + .2, intro + 1.4));
+      for (let y = 40; y < len + 40; y += 22) { g.save(); g.translate(x + Math.sin(t + i) * 4, y); g.rotate((y / 22) % 2 ? .6 : 2.5); g.drawImage(leaf, -14, -6, 28, 13); g.restore(); }
+    }
+    for (let i = 0; i < 30; i++) { const s = eback(pr(t, intro + .4 + rnd(i, 77) * .6, intro + 1.2 + rnd(i, 77) * .6)); g.drawImage(whiteFlower, rnd(i, 78) * W - 12 * s, rnd(i, 79) * 70 - 12 * s, 24 * s, 24 * s); }
+    [[66, 0], [654, 1]].forEach(([x, k]) => {
+      const p = eo(pr(t, intro + .3, intro + 1.5)), y = 70 + 170 * p;
+      g.strokeStyle = "#8A6A3A"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x, 20); g.lineTo(x - 34, y); g.moveTo(x, 20); g.lineTo(x + 34, y); g.moveTo(x, 20); g.lineTo(x, y); g.stroke();
+      for (let j = 0; j < 7; j++) { g.save(); g.translate(x - 36 + j * 12, y + 8 + (j % 2) * 10); g.rotate(1.2 + j * .25); g.drawImage(leaf, 0, -7, 34, 15); g.restore(); }
+      g.fillStyle = "#B8693A"; g.beginPath(); g.moveTo(x - 38, y); g.lineTo(x + 38, y); g.quadraticCurveTo(x + 32, y + 40, x, y + 42); g.quadraticCurveTo(x - 32, y + 40, x - 38, y); g.fill();
+      g.fillStyle = "#8E4A22"; g.fillRect(x - 38, y - 4, 76, 8);
+    });
+  }
+}
+
+/* ---------------- scenes ---------------- */
+function sIntro(t) {
+  const th = THEMES.blush;
+  bg(th); decorBack(th, t);
+  petals(th, t, 18, pr(t, 1.5, 3));
+  const ph = photos[0] || null;
+  const pa = eo(pr(t, 2.6, 3.8));
+  alpha(pa, () => archPhoto(ph, 182, 520 + (1 - pa) * 50, 356, 580, 1.1 - .08 * pr(t, 2.6, 8), th));
+  decorFront(th, t, 0);
+  const oa = eo(pr(t, .3, 1.3));
+  alpha(oa, () => text("ॐ", W / 2, 200, { f: font(400, 96, "deva"), color: goldGrad, shadow: "rgba(255,220,140,.8)", blur: 18 * oa }));
+  typeText(t, 1.0, 14, cfg.blessing, W / 2, 288, { f: font(400, 32, "deva"), color: th.accent });
+  const hl = wrap(cfg.headline, font(400, 60, "sans"), 420);
+  hl.forEach((ln, i) => fadeUp(t, 1.9 + i * .25, ln, W / 2, 370 + i * 66 - (hl.length - 1) * 20, { f: font(400, 60, "sans"), color: th.ink }));
+  fadeUp(t, 3.7, `${cfg.groom.name} & ${cfg.bride.name}`, W / 2, 1168, { f: font(400, 62, "script"), color: th.accent });
+  fadeUp(t, 4.1, cfg.coverDate, W / 2, 1228, { f: font(500, 22, "caps"), color: th.sub, ls: 4 });
+  sparkles(t, 10, [80, 100, 560, 400], pr(t, 1, 2));
+}
+function sFamily(t) {
+  const th = THEMES.marigold;
+  bg(th); decorBack(th, t);
+  const ra = eo(pr(t, .4, 1.6));
+  g.drawImage(rangoli, 0, H - 175 + (1 - ra) * 200, W, 280);
+  petals(th, t, 12, pr(t, 2, 3));
+  decorFront(th, t, 0);
+  alpha(eo(pr(t, .3, 1.2)), () => text("ॐ", W / 2, 205, { f: font(400, 64, "deva"), color: goldGrad, shadow: "rgba(255,200,120,.7)" }));
+  const ink = th.ink, sub = th.sub;
+  fadeUp(t, 1.0, cfg.familiesIntro, W / 2, 330, { f: font(400, 27, "sans"), color: sub });
+  fadeUp(t, 1.6, cfg.groom.name, W / 2, 400, { f: font(400, 58, "sans"), color: ink, ls: 1 });
+  fadeUp(t, 1.9, cfg.groom.rel, W / 2, 450, { f: font(400, 24, "sans"), color: sub });
+  fadeUp(t, 2.05, cfg.groom.father, W / 2, 484, { f: font(400, 25, "sans"), color: sub });
+  fadeUp(t, 2.2, cfg.groom.mother, W / 2, 516, { f: font(400, 25, "sans"), color: sub });
+  fadeUp(t, 2.7, "&", W / 2, 578, { f: font(400, 52, "script"), color: th.accent });
+  fadeUp(t, 3.1, cfg.bride.name, W / 2, 645, { f: font(400, 58, "sans"), color: ink, ls: 1 });
+  fadeUp(t, 3.4, cfg.bride.rel, W / 2, 695, { f: font(400, 24, "sans"), color: sub });
+  fadeUp(t, 3.55, cfg.bride.father, W / 2, 729, { f: font(400, 25, "sans"), color: sub });
+  fadeUp(t, 3.7, cfg.bride.mother, W / 2, 761, { f: font(400, 25, "sans"), color: sub });
+  const f = font(400, 25, "sans"), lines = wrap(cfg.message, f, 540).slice(0, 7);
+  typeLines(lines, W / 2, 832, 33, t, 4.3, 38, { f, color: ink });
+}
+function montagePhotos() { return photos.length ? photos : [null, null, null]; }
+function sMontage(t, sc) {
+  const th = THEMES.royal, list = sc.data, P = cfg.photoDur;
+  bg(th); decorBack(th, t);
+  fadeUp(t, .2, cfg.montageTitle, W / 2, 128, { f: font(400, 72, "script"), color: goldGrad, shadow: "rgba(0,0,0,.4)" });
+  fadeUp(t, .5, cfg.montageSub, W / 2, 196, { f: font(500, 19, "caps"), color: th.sub, ls: 5 });
+  const x = 105, y = 262, w = 510, h = 770, t0 = .6;
+  const k = clamp(Math.floor((t - t0) / P), 0, list.length - 1);
+  const draw = (idx) => {
+    const u = t - t0 - idx * P; if (u < 0) return;
+    const a = eo(clamp(u / .8)), style = idx % 3, zoom = 1.04 + .1 * clamp(u / (P + .8)), pan = (idx % 2 ? -1 : 1) * .12 * clamp(u / (P + .8));
+    g.save();
+    if (style === 0) { g.globalAlpha = a; g.translate(W / 2, y + h / 2); g.scale(.92 + .08 * a, .92 + .08 * a); g.translate(-W / 2, -(y + h / 2)); }
+    if (style === 1) { g.translate((1 - a) * 620, 0); g.rotate((1 - a) * .08); }
+    if (style === 2) { g.translate(-(1 - a) * 620, 0); g.rotate(-(1 - a) * .08); }
+    if (idx === 0) g.globalAlpha = a;
+    framedPhoto(list[idx], x, y, w, h, zoom, pan, th);
+    g.restore();
+  };
+  if (k > 0) draw(k - 1);
+  draw(k);
+  [k - 1, k].forEach(idx => {
+    const cap = idx >= 0 && list[idx] && list[idx].caption; if (!cap) return;
+    const u = t - t0 - idx * P, a = idx === k ? eo(pr(u, .4, 1.1)) : 1 - pr(u, P, P + .4);
+    alpha(a, () => text(cap, W / 2, 1112 + (1 - a) * 18, { f: font(400, 52, "script"), color: th.accent }));
+  });
+  const n = list.length;
+  for (let i = 0; i < n; i++) { g.fillStyle = i === k ? th.accent : "rgba(235,203,126,.35)"; g.beginPath(); g.arc(W / 2 + (i - (n - 1) / 2) * 22, 1195, i === k ? 5 : 3.5, 0, 7); g.fill(); }
+  petals(th, t, 14, .8);
+  sparkles(t, 8, [60, 240, 600, 800], .8);
+}
+function sEvent(t, sc) {
+  const { e, i } = sc.data, th = THEMES[e.theme] || THEMES.royal;
+  bg(th); decorBack(th, t);
+  petals(th, t, th.name === "night" ? 8 : 14, pr(t, 1.5, 3), th.name === "garden" ? "flower" : "petal");
+  decorFront(th, t, 0, true);
+  const dark = th.name === "night" || th.name === "royal";
+  const titleCol = dark ? goldGrad : th.accent;
+  const top = th.name === "night" ? 250 : 300;
+  typeText(t, .5, 22, e.tagline || "", W / 2, top, { f: font(500, 21, "caps"), color: th.ink, ls: 2 });
+  const parts = /\s&\s/.test(e.title) ? e.title.split(/\s&\s/).flatMap((s, j, arr) => j < arr.length - 1 ? [s, "&"] : [s]) : wrap(e.title, font(400, 82, "script"), 560);
+  let y = top + 85;
+  parts.forEach((ln, j) => {
+    const amp = ln === "&";
+    fadeUp(t, 1.1 + j * .3, ln, W / 2, y, { f: font(400, amp ? 58 : 82, "script"), color: titleCol, shadow: dark ? "rgba(0,0,0,.5)" : null });
+    y += amp ? 62 : 72;
+  });
+  y += 32;
+  const d = parseDate(e.date), da = eo(pr(t, 2.2, 3.0));
+  if (d) alpha(da, () => rich(dateParts(d), W / 2, y + (1 - da) * 20, 38, th.ink, "serif", 600));
+  y += 48;
+  fadeUp(t, 2.45, e.time || "", W / 2, y, { f: font(500, 28, "serif"), color: th.sub });
+  y += 60;
+  fadeUp(t, 2.8, "Venue", W / 2, y, { f: font(500, 28, "serif"), color: th.sub, }); y += 40;
+  fadeUp(t, 3.0, e.venue || "", W / 2, y, { f: font(600, 31, "serif"), color: th.ink }); y += 36;
+  wrap(e.address || "", font(500, 27, "serif"), 560).slice(0, 3).forEach((ln, j) => { fadeUp(t, 3.15 + j * .1, ln, W / 2, y, { f: font(500, 27, "serif"), color: th.ink }); y += 33; });
+  if (photos.length) {
+    const ph = photos.length > 1 ? photos[(i + 1) % photos.length] : photos[0];
+    const r = th.name === "night" ? 140 : 130, cy = Math.max(y + r + 40, th.name === "night" ? 980 : 1010);
+    const pa = eback(pr(t, 3.5, 4.5));
+    if (cy + r < H - 30) alpha(clamp(pa), () => { g.save(); g.translate(W / 2, cy); g.scale(pa, pa); g.translate(-W / 2, -cy); circlePhoto(ph, W / 2, cy, r, 1.05, th, t); g.restore(); });
+  }
+  if (th.name === "night") sparkles(t, 14, [40, 120, 640, 900], 1);
+}
+function sSave(t) {
+  const th = THEMES.garden;
+  bg(th); decorBack(th, t);
+  const ph = photos.length ? photos[photos.length - 1] : null;
+  const sw = Math.sin(t * 1.1) * .018, pa = eo(pr(t, .2, 1.4));
+  g.save(); g.translate(W / 2, -40); g.rotate(sw); g.translate(-W / 2, 40 - (1 - pa) * 500);
+  g.strokeStyle = "#B08A4A"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(210, -40); g.lineTo(210, 650); g.moveTo(510, -40); g.lineTo(510, 650); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.2; g.setLineDash([6, 6]);
+  g.beginPath(); g.moveTo(211, -40); g.lineTo(211, 650); g.moveTo(511, -40); g.lineTo(511, 650); g.stroke(); g.setLineDash([]);
+  g.save(); g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 30; g.shadowOffsetY = 14;
+  g.fillStyle = "#6B3E1E"; g.fillRect(176, 642, 368, 520); g.restore();
+  g.fillStyle = "#FFFDF6"; g.fillRect(188, 654, 344, 496);
+  g.save(); g.beginPath(); g.rect(200, 666, 320, 472); g.clip(); drawPhoto(ph, 200, 666, 320, 472, 1.05 + .06 * pr(t, 0, 8), 0, th); g.restore();
+  roseCluster(196, 648, .75, 1, pinkRose); roseCluster(524, 648, .75, 3, pinkRose);
+  for (let k = 0; k < 6; k++) g.drawImage(whiteFlower, 200 + k * 62, 1140, 26, 26);
+  g.restore();
+  decorFront(th, t, 0);
+  petals(th, t, 16, pr(t, 1, 2), "flower");
+  const f = font(500, 27, "serif");
+  const lines = wrap(cfg.saveMessage, f, 480).slice(0, 9);
+  let y = 300 - lines.length * 15;
+  lines.forEach((ln, j) => { fadeUp(t, 1.0 + j * .18, ln, W / 2, y, { f, color: th.ink, shadow: "rgba(255,255,255,.9)", blur: 8 }, .7); y += ln ? 32 : 16; });
+  y += 30;
+  typeText(t, 2.8, 12, "SAVE THE DATE", W / 2, y, { f: font(600, 36, "sans"), color: th.ink, ls: 2, shadow: "rgba(255,255,255,.9)" });
+  y += 46;
+  const da = eo(pr(t, 3.9, 4.6));
+  alpha(da, () => rich(saveDateParts(), W / 2, y, 30, th.ink, "sans", 600));
+  y += 40;
+  fadeUp(t, 4.3, cfg.contact, W / 2, y, { f: font(600, 25, "sans"), color: th.ink });
+}
+function sOutro(t) {
+  const th = THEMES.royal;
+  bg(th); decorBack(th, t);
+  petals(th, t, 22, 1);
+  decorFront(th, t, 0);
+  const pa = eback(pr(t, .3, 1.3));
+  if (pa > 0) { g.save(); g.translate(W / 2, 500); g.scale(pa, pa); g.translate(-W / 2, -500); circlePhoto(photos[0] || null, W / 2, 500, 165, 1.05, th, t); g.restore(); }
+  fadeUp(t, 1.1, cfg.closing, W / 2, 790, { f: font(400, 66, "script"), color: goldGrad, shadow: "rgba(0,0,0,.4)" });
+  fadeUp(t, 1.6, cfg.closingSub, W / 2, 860, { f: font(500, 29, "serif"), color: th.ink });
+  wrap(cfg.familiesSign, font(600, 32, "serif"), 560).forEach((ln, j) => fadeUp(t, 2.0 + j * .15, ln, W / 2, 935 + j * 40, { f: font(600, 32, "serif"), color: th.sub }));
+  fadeUp(t, 2.5, cfg.hashtag, W / 2, 1060, { f: font(600, 26, "sans"), color: th.accent, ls: 1 });
+  sparkles(t, 12, [100, 300, 520, 420], 1);
+}
+
+/* ---------------- timeline ---------------- */
+let SC = [], TOTAL = 0;
+function build() {
+  SC = []; let t = 0;
+  const add = (draw, dur, data) => { SC.push({ draw, start: t, dur, data }); t += dur; };
+  add(sIntro, 7);
+  add(sFamily, 10);
+  const mp = montagePhotos(); add(sMontage, 1 + mp.length * cfg.photoDur, mp);
+  cfg.events.forEach((e, i) => add(sEvent, 7.5, { e, i }));
+  add(sSave, 8);
+  add(sOutro, 5.5);
+  TOTAL = t;
+  scrub.max = Math.round(TOTAL * 100);
+}
+function drawScene(c, sc, lt) { const prev = g; g = c; c.save(); sc.draw(lt, sc); c.restore(); g = prev; }
+function render(t) {
+  t = clamp(t, 0, TOTAL - .001);
+  let i = SC.findIndex(s => t < s.start + s.dur); if (i < 0) i = SC.length - 1;
+  const sc = SC[i], lt = t - sc.start;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  if (i > 0 && lt < XF) {
+    drawScene(ctx, SC[i - 1], t - SC[i - 1].start);
+    octx.clearRect(0, 0, W, H); drawScene(octx, sc, lt);
+    ctx.globalAlpha = eio(lt / XF); ctx.drawImage(off, 0, 0); ctx.globalAlpha = 1;
+  } else drawScene(ctx, sc, lt);
+  const fi = 1 - pr(t, 0, .6), fo = pr(t, TOTAL - .9, TOTAL);
+  if (fi > 0 || fo > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.max(fi, fo)})`; ctx.fillRect(0, 0, W, H); }
+}
+
+/* ---------------- audio ---------------- */
+let AC, bus, recDest, songEl, songGain, reverbIn, session = null, noiseBuf;
+function ensureAudio() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  bus = AC.createGain(); bus.connect(AC.destination);
+  recDest = AC.createMediaStreamDestination(); bus.connect(recDest);
+  const conv = AC.createConvolver(), len = AC.sampleRate * 2.6, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  conv.buffer = ir; reverbIn = AC.createGain(); reverbIn.gain.value = .32; reverbIn.connect(conv); conv.connect(bus);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  songEl = new Audio(); songEl.loop = true; songEl.preload = "auto";
+  const src = AC.createMediaElementSource(songEl); songGain = AC.createGain(); songGain.gain.value = 0; src.connect(songGain); songGain.connect(bus);
+  if (song) songEl.src = song.url;
+}
+const SA = 277.18, BEAT = .75;
+const DEG = { S: 0, R: 2, G: 4, P: 7, D: 9, S2: 12, R2: 14, G2: 16, "D,": -3, "P,": -5 };
+const MEL = [
+  [["G", 1], ["R", .5], ["S", .5], ["R", 1], ["G", 1], ["P", 2], ["G", 1], ["P", .5], ["D", .5], ["P", 1], ["G", 1], ["R", 2]],
+  [["S", 1], ["R", 1], ["G", 1], ["P", 1], ["D", 1.5], ["S2", .5], ["D", 1], ["P", 2], ["G", 1], ["P", 1], ["G", 1], ["R", 1], ["S", 2]],
+  [["P", 1], ["D", 1], ["S2", 2], ["R2", 1], ["S2", 1], ["D", 2], ["P", 1], ["D", .5], ["P", .5], ["G", 1], ["R", 1], ["G", 2]],
+  [["G", 1], ["P", 1], ["D", 1], ["P", 1], ["G", 1.5], ["R", .5], ["S", 1], ["R", 1], ["G", 1], ["R", 1], ["S", 2], ["D,", 1], ["S", 3]],
+];
+function tuneEvents(total) {
+  const ev = [];
+  for (let t = 0; t < total + 3; t += BEAT * 4) [[-5, 0], [0, 1], [0, 2], [-12, 3]].forEach(([d, b]) => ev.push({ k: "drone", t: t + b * BEAT, f: SA / 2 * Math.pow(2, (d + 12) / 12) }));
+  const bols = ["dha", "ge", "na", "ti", "na", "ka", "dhi", "na"];
+  for (let t = 6, j = 0; t < total; t += BEAT / 2, j++) ev.push({ k: bols[j % 8], t });
+  let t = 3, pi = 0;
+  while (t < total) {
+    const ph = MEL[pi % MEL.length]; let bt = 0;
+    ph.forEach(([n, b]) => { ev.push({ k: "note", t: t + bt * BEAT, f: SA * 2 * Math.pow(2, DEG[n] / 12), d: b * BEAT }); bt += b; });
+    t += Math.max(16, Math.ceil(bt)) * BEAT; pi++;
+  }
+  return ev;
+}
+function playTone(out, ev, when) {
+  const A = AC;
+  if (ev.k === "drone") {
+    const g1 = A.createGain(), lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
+    g1.gain.setValueAtTime(0, when); g1.gain.linearRampToValueAtTime(.05, when + .02); g1.gain.exponentialRampToValueAtTime(.0008, when + 2.9);
+    [0, 3].forEach(det => { const o = A.createOscillator(); o.type = "sawtooth"; o.frequency.value = ev.f; o.detune.value = det; o.connect(lp); o.start(when); o.stop(when + 3); });
+    lp.connect(g1); g1.connect(out); return;
+  }
+  if (ev.k === "note") {
+    const o1 = A.createOscillator(), o2 = A.createOscillator(), gg = A.createGain(), g2 = A.createGain(), lp = A.createBiquadFilter();
+    o1.type = "triangle"; o2.type = "sine"; o1.frequency.value = ev.f; o2.frequency.value = ev.f * 2; g2.gain.value = .25;
+    const lfo = A.createOscillator(), lg = A.createGain(); lfo.frequency.value = 5.3; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(ev.f * .007, when + .35);
+    lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    lp.type = "lowpass"; lp.frequency.value = 2600;
+    const end = when + ev.d * .96;
+    gg.gain.setValueAtTime(0, when); gg.gain.linearRampToValueAtTime(.13, when + .05); gg.gain.setValueAtTime(.12, Math.max(when + .06, end - .08)); gg.gain.linearRampToValueAtTime(0, end + .12);
+    o1.connect(gg); o2.connect(g2); g2.connect(gg); gg.connect(lp); lp.connect(out);
+    [o1, o2, lfo].forEach(o => { o.start(when); o.stop(end + .2); });
+    return;
+  }
+  const low = ev.k === "dha" || ev.k === "dhi" || ev.k === "ge", high = ev.k !== "ge";
+  if (low) {
+    const o = A.createOscillator(), gg = A.createGain();
+    o.frequency.setValueAtTime(130, when); o.frequency.exponentialRampToValueAtTime(62, when + .25);
+    gg.gain.setValueAtTime(.22, when); gg.gain.exponentialRampToValueAtTime(.001, when + .4);
+    o.connect(gg); gg.connect(out); o.start(when); o.stop(when + .45);
+  }
+  if (high) {
+    const n = A.createBufferSource(), bp = A.createBiquadFilter(), gg = A.createGain();
+    n.buffer = noiseBuf; bp.type = "bandpass"; bp.frequency.value = ev.k === "ka" ? 2200 : 3400; bp.Q.value = 3;
+    const lvl = ev.k === "ka" ? .05 : .09;
+    gg.gain.setValueAtTime(lvl, when); gg.gain.exponentialRampToValueAtTime(.001, when + .09);
+    n.connect(bp); bp.connect(gg); gg.connect(out); n.start(when); n.stop(when + .1);
+    const o = A.createOscillator(), g3 = A.createGain(); o.frequency.value = 620;
+    g3.gain.setValueAtTime(lvl * .6, when); g3.gain.exponentialRampToValueAtTime(.001, when + .12);
+    o.connect(g3); g3.connect(out); o.start(when); o.stop(when + .14);
+  }
+}
+function envelope(param, vol, now, remain) {
+  param.cancelScheduledValues(now); param.setValueAtTime(0, now);
+  param.linearRampToValueAtTime(vol, now + .4);
+  param.setValueAtTime(vol, now + Math.max(.45, remain - 2.5));
+  param.linearRampToValueAtTime(0, now + Math.max(.5, remain));
+}
+function startAudio(t0) {
+  ensureAudio();
+  const now = AC.currentTime + .05, remain = TOTAL - t0, vol = +cfg.song.volume;
+  if (song) {
+    try { songEl.currentTime = (+cfg.song.start || 0) + t0; } catch (e) {}
+    songEl.play().catch(() => {});
+    envelope(songGain.gain, vol, now, remain);
+  } else {
+    const master = AC.createGain(); master.connect(bus); master.connect(reverbIn);
+    envelope(master.gain, vol, now, remain);
+    session = master;
+    tuneEvents(TOTAL).forEach(ev => { if (ev.t >= t0 - .01) playTone(master, ev, now + (ev.t - t0)); });
+  }
+  return now;
+}
+function stopAudio() {
+  if (!AC) return;
+  const now = AC.currentTime;
+  if (songEl) songEl.pause();
+  songGain.gain.cancelScheduledValues(now); songGain.gain.setValueAtTime(0, now);
+  if (session) { const s = session; s.gain.cancelScheduledValues(now); s.gain.setTargetAtTime(0, now, .03); setTimeout(() => s.disconnect(), 400); session = null; }
+}
+
+/* ---------------- playback ---------------- */
+const scrub = document.getElementById("scrub"), timeEl = document.getElementById("time"), playBtn = document.getElementById("playBtn"), bigPlay = document.getElementById("bigPlay");
+let playing = false, clock0 = 0, tStart = 0, cur = 0, onEnd = null;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function ui(t) { scrub.value = Math.round(t * 100); timeEl.textContent = `${fmt(t)} / ${fmt(TOTAL)}`; }
+function play(from = cur) {
+  if (from >= TOTAL - .05) from = 0;
+  tStart = from; clock0 = startAudio(from); playing = true;
+  playBtn.textContent = "Pause"; bigPlay.hidden = true;
+  requestAnimationFrame(loop);
+}
+function pause() { playing = false; stopAudio(); playBtn.textContent = "Play"; }
+function loop() {
+  if (!playing) return;
+  const t = tStart + Math.max(0, AC.currentTime - clock0);
+  cur = t;
+  if (t >= TOTAL) { render(TOTAL); ui(TOTAL); pause(); cur = TOTAL; if (onEnd) { const f = onEnd; onEnd = null; f(); } else bigPlay.hidden = false; return; }
+  render(t); ui(t);
+  requestAnimationFrame(loop);
+}
+playBtn.onclick = () => playing ? pause() : play();
+bigPlay.onclick = () => play(0);
+scrub.oninput = () => { cur = scrub.value / 100; if (playing) { stopAudio(); play(cur); } else { render(cur); ui(cur); } };
+
+/* ---------------- export ---------------- */
+const recEl = document.getElementById("rec"), recBar = document.getElementById("recBar"), recTxt = document.getElementById("recTxt");
+const MIMES = ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4;codecs=avc1,opus", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+const pickMime = () => (window.MediaRecorder && MIMES.find(m => MediaRecorder.isTypeSupported(m))) || "";
+{
+  const m = pickMime();
+  document.getElementById("fmtHint").textContent = !window.MediaRecorder ? "This browser can't record video. Use Chrome, Edge or Safari." :
+    m.startsWith("video/mp4") ? "Saves an MP4 (720×1280) ready for WhatsApp. Recording takes as long as the video plays." :
+    "This browser saves WebM. For WhatsApp, use Chrome 126+ or Safari to get MP4 directly.";
+}
+let rec = null, recTimer = 0;
+document.getElementById("exportBtn").onclick = async () => {
+  const mime = pickMime(); if (!mime) { alert("Video recording isn't supported in this browser. Please use Chrome, Edge or Safari."); return; }
+  if (playing) pause();
+  ensureAudio(); await AC.resume();
+  if (song && songEl.readyState < 2) await new Promise(r => { songEl.oncanplay = r; setTimeout(r, 3000); });
+  render(0);
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...recDest.stream.getAudioTracks()]);
+  const chunks = [];
+  rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192_000 });
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    clearInterval(recTimer); recEl.hidden = true; stream.getVideoTracks().forEach(t => t.stop());
+    if (rec && rec.cancelled) { rec = null; return; }
+    rec = null;
+    const blob = new Blob(chunks, { type: mime.split(";")[0] });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    const nm = `${cfg.groom.name}-weds-${cfg.bride.name}`.replace(/[^\wऀ-ॿ-]+/g, "-");
+    a.download = `${nm}-invitation.${mime.startsWith("video/mp4") ? "mp4" : "webm"}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    bigPlay.hidden = false;
+  };
+  recEl.hidden = false; recBar.style.width = "0%";
+  recTimer = setInterval(() => { const p = clamp(cur / TOTAL); recBar.style.width = (p * 100).toFixed(1) + "%"; recTxt.textContent = `${Math.round(p * 100)}% · keep this tab open and in front until it finishes.`; }, 250);
+  rec.start(1000);
+  onEnd = () => setTimeout(() => rec && rec.state !== "inactive" && rec.stop(), 300);
+  cur = 0; play(0);
+};
+document.getElementById("recCancel").onclick = () => { if (rec) { rec.cancelled = true; onEnd = null; pause(); rec.stop(); } };
+
+/* ---------------- storage ---------------- */
+const idb = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("wedding-video-invite", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+  return { get: k => tx("readonly", s => s.get(k)), set: (k, v) => tx("readwrite", s => s.put(v, k)) };
+})();
+let saveT = 0;
+function saveCfg() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem("wedding-video-cfg", JSON.stringify(cfg)); } catch (e) {} }, 300); }
+function savePhotos() { idb.set("photos", photos.map(p => ({ blob: p.blob, caption: p.caption, focus: p.focus }))).catch(() => {}); }
+function saveSong() { idb.set("song", song ? { blob: song.blob, name: song.name } : null).catch(() => {}); }
+function merge(base, over) { for (const k in over) { if (over[k] && typeof over[k] === "object" && !Array.isArray(over[k]) && base[k] && typeof base[k] === "object") merge(base[k], over[k]); else if (over[k] !== undefined) base[k] = over[k]; } return base; }
+
+/* ---------------- editor ---------------- */
+const getK = (o, k) => k.split(".").reduce((a, b) => a && a[b], o);
+const setK = (o, k, v) => { const ks = k.split("."), last = ks.pop(); ks.reduce((a, b) => a[b], o)[last] = v; };
+function changed() { saveCfg(); const was = playing; if (was) pause(); build(); cur = Math.min(cur, TOTAL - .01); render(cur); ui(cur); }
+function fillInputs() {
+  document.querySelectorAll("[data-k]").forEach(el => { el.value = getK(cfg, el.dataset.k) ?? ""; });
+  renderEvents();
+}
+document.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
+  let v = el.value; if (el.type === "number" || el.type === "range") v = parseFloat(v) || 0;
+  if (el.dataset.k === "photoDur") v = clamp(v || 3.2, 1.5, 10);
+  setK(cfg, el.dataset.k, v); changed();
+}));
+function field(lbl, val, oninput, type = "text") {
+  const wrapEl = document.createElement("div"), l = document.createElement("label"); l.textContent = lbl;
+  let inp;
+  if (type === "select") { inp = document.createElement("select"); Object.entries(THEME_NAMES).forEach(([k, n]) => { const o = document.createElement("option"); o.value = k; o.textContent = n; inp.appendChild(o); }); }
+  else { inp = document.createElement("input"); inp.type = type; }
+  inp.value = val ?? ""; inp.addEventListener("input", () => oninput(inp.value));
+  wrapEl.append(l, inp); return wrapEl;
+}
+function renderEvents() {
+  const box = document.getElementById("evList"); box.innerHTML = "";
+  cfg.events.forEach((e, i) => {
+    const d = document.createElement("div"); d.className = "ev";
+    const head = document.createElement("div"); head.className = "ev-head";
+    const b = document.createElement("b"); b.textContent = `Event ${i + 1}`;
+    const btns = document.createElement("div");
+    const mk = (txt, fn, dis) => { const x = document.createElement("button"); x.className = "small"; x.textContent = txt; x.disabled = !!dis; x.onclick = fn; btns.appendChild(x); };
+    mk("↑", () => { [cfg.events[i - 1], cfg.events[i]] = [cfg.events[i], cfg.events[i - 1]]; renderEvents(); changed(); }, i === 0);
+    mk("↓", () => { [cfg.events[i + 1], cfg.events[i]] = [cfg.events[i], cfg.events[i + 1]]; renderEvents(); changed(); }, i === cfg.events.length - 1);
+    mk("Remove", () => { cfg.events.splice(i, 1); renderEvents(); changed(); });
+    head.append(b, btns); d.appendChild(head);
+    const set = k => v => { e[k] = v; changed(); };
+    d.append(field("Title (use “&” to stack it like “Reception & Dinner”)", e.title, set("title")), field("Small line above the title", e.tagline, set("tagline")));
+    const row = document.createElement("div"); row.className = "row";
+    row.append(field("Date", e.date, set("date"), "date"), field("Time", e.time, set("time")));
+    d.append(row, field("Venue", e.venue, set("venue")), field("Address", e.address, set("address")), field("Look", e.theme, set("theme"), "select"));
+    box.appendChild(d);
+  });
+}
+document.getElementById("addEv").onclick = () => { cfg.events.push({ title: "Sangeet & Mehendi", tagline: "AN EVENING OF MUSIC & HENNA", date: "", time: "6:00 PM onwards", venue: "[Venue Name]", address: "[Address]", theme: "blush" }); renderEvents(); changed(); };
+document.getElementById("resetBtn").onclick = () => { if (!confirm("Reset all wording and events to the sample? Photos and song stay.")) return; cfg = structuredClone(DEFAULT_CFG); fillInputs(); changed(); };
+
+/* photos */
+const photoInput = document.getElementById("photoInput"), dropZone = document.getElementById("dropZone");
+dropZone.onclick = () => photoInput.click();
+dropZone.ondragover = e => { e.preventDefault(); dropZone.style.borderColor = "var(--gold)"; };
+dropZone.ondragleave = () => dropZone.style.borderColor = "";
+dropZone.ondrop = e => { e.preventDefault(); dropZone.style.borderColor = ""; addPhotos(e.dataTransfer.files); };
+photoInput.onchange = () => { addPhotos(photoInput.files); photoInput.value = ""; };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+async function addPhotos(files) {
+  for (const f of files) {
+    if (!f.type.startsWith("image/")) continue;
+    try {
+      const raw = await loadImg(URL.createObjectURL(f));
+      const s = Math.min(1, 1600 / Math.max(raw.naturalWidth, raw.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(raw.naturalWidth * s); c.height = Math.round(raw.naturalHeight * s);
+      c.getContext("2d").drawImage(raw, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
+      photos.push({ img: await loadImg(URL.createObjectURL(blob)), blob, caption: "", focus: 35 });
+    } catch (e) { alert(`Couldn't read “${f.name}”. iPhone HEIC photos: export them as JPEG first.`); }
+  }
+  savePhotos(); renderPhotos(); changed();
+}
+function renderPhotos() {
+  const box = document.getElementById("photoList"); box.innerHTML = "";
+  photos.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "ph";
+    const im = document.createElement("img"); im.src = p.img.src; im.alt = `Photo ${i + 1}`; im.style.objectPosition = `50% ${p.focus}%`;
+    const right = document.createElement("div");
+    const l1 = document.createElement("label"); l1.textContent = i === 0 ? "Caption · cover photo" : `Caption · photo ${i + 1}`;
+    const cap = document.createElement("input"); cap.type = "text"; cap.value = p.caption; cap.placeholder = "e.g. Where it began";
+    cap.oninput = () => { p.caption = cap.value; savePhotos(); changed(); };
+    const l2 = document.createElement("label"); l2.textContent = "Keep in view: top ↔ bottom";
+    const fo = document.createElement("input"); fo.type = "range"; fo.min = 0; fo.max = 100; fo.value = p.focus; fo.style.width = "100%";
+    fo.oninput = () => { p.focus = +fo.value; im.style.objectPosition = `50% ${p.focus}%`; savePhotos(); changed(); };
+    const btns = document.createElement("div"); btns.className = "btns";
+    const mk = (txt, fn, dis) => { const x = document.createElement("button"); x.className = "small"; x.textContent = txt; x.disabled = !!dis; x.onclick = fn; btns.appendChild(x); };
+    mk("↑", () => { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; savePhotos(); renderPhotos(); changed(); }, i === 0);
+    mk("↓", () => { [photos[i + 1], photos[i]] = [photos[i], photos[i + 1]]; savePhotos(); renderPhotos(); changed(); }, i === photos.length - 1);
+    mk("Remove", () => { photos.splice(i, 1); savePhotos(); renderPhotos(); changed(); });
+    right.append(l1, cap, l2, fo, btns); d.append(im, right); box.appendChild(d);
+  });
+}
+
+/* song */
+const songInput = document.getElementById("songInput");
+document.getElementById("songBtn").onclick = () => songInput.click();
+songInput.onchange = () => { const f = songInput.files[0]; songInput.value = ""; if (f) setSong(f, f.name, true); };
+document.getElementById("songRemove").onclick = () => { if (playing) pause(); song = null; if (songEl) songEl.removeAttribute("src"); saveSong(); showSong(); };
+function setSong(blob, name, persist) {
+  if (playing) pause();
+  if (song) URL.revokeObjectURL(song.url);
+  song = { blob, name, url: URL.createObjectURL(blob) };
+  if (songEl) { songEl.src = song.url; songEl.load(); }
+  if (persist) saveSong();
+  showSong();
+}
+function showSong() { document.getElementById("songName").textContent = song ? `♪ ${song.name}` : "No song added: the built-in tune will play."; }
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  try { const s = localStorage.getItem("wedding-video-cfg"); if (s) cfg = merge(structuredClone(DEFAULT_CFG), JSON.parse(s)); } catch (e) {}
+  fillInputs();
+  build(); render(0); ui(0);
+  try {
+    const sp = await idb.get("photos");
+    if (sp && sp.length) { for (const p of sp) photos.push({ ...p, img: await loadImg(URL.createObjectURL(p.blob)) }); renderPhotos(); build(); }
+    const ss = await idb.get("song"); if (ss && ss.blob) setSong(ss.blob, ss.name, false);
+  } catch (e) {}
+  try {
+    await Promise.all(["400 40px \"Great Vibes\"", "400 40px \"Josefin Sans\"", "600 40px \"Josefin Sans\"", "500 40px \"Cinzel\"", "500 40px \"Cormorant Garamond\"", "600 40px \"Cormorant Garamond\"", "400 40px \"Tiro Devanagari Marathi\""].map(f => document.fonts.load(f, "Aa ॐ श्री")));
+  } catch (e) {}
+  cur = 3.9; render(cur); ui(cur);
+  document.fonts.onloadingdone = () => !playing && render(cur);
+})();
+</script>
+</body>
+</html>
